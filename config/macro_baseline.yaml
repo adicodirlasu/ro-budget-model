@@ -1,0 +1,161 @@
+# Baseline Macroeconomic Scenario (2024-2031)
+# Sources:
+#   - 2024-2029: CNSP Prognoza de toamna / rectificare 2026 (vintage 2026-10, data/processed/cnsp_latest_vintage.csv)
+#   - 2024-2025 GDP levels harmonized to INS/ESA exact values in master_annual_panel_2006_2025.csv
+#   - 2024-2031 Potential GDP & Output Gap anchored on PBSNTM 2025-01 & AMECO_AVGDGP
+#   - 2030-2031 smooth convergence toward CNSP/PBSNTM medium-term potential trajectory
+
+metadata:
+  vintage: "CNSP 2026-10 + PBSNTM 2025-01 extension (2030-2031)"
+  base_year: 2025
+  horizon_start: 2024
+  horizon_end: 2031
+
+years: [2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031]
+
+annual:
+  2024:
+    nominal_gdp_mron: 1767517.1
+    real_gdp_growth_pct: 1.1
+    gdp_deflator_pct: 10.1
+    private_consumption_real_pct: 4.7
+    gfcf_real_pct: -7.3
+    cpi_avg_pct: 5.6
+    cpi_eop_pct: 5.1
+    avg_gross_wage_ron: 8061.0
+    gross_wage_growth_pct: 14.5
+    employees_thousands: 5453.2
+    employees_growth_pct: 1.6
+    eur_ron_avg: 4.97
+    unemployment_bim_pct: 5.4
+    potential_gdp_growth_pct: 2.7
+    output_gap_pct: -1.34
+    is_observed: true
+
+  2025:
+    nominal_gdp_mron: 1929930.0
+    real_gdp_growth_pct: 0.8
+    gdp_deflator_pct: 8.4
+    private_consumption_real_pct: 0.5
+    gfcf_real_pct: 3.6
+    cpi_avg_pct: 7.3
+    cpi_eop_pct: 9.7
+    avg_gross_wage_ron: 8716.0
+    gross_wage_growth_pct: 8.1
+    employees_thousands: 5526.4
+    employees_growth_pct: 1.3
+    eur_ron_avg: 5.04
+    unemployment_bim_pct: 6.1
+    potential_gdp_growth_pct: 2.7
+    output_gap_pct: -1.44
+    is_observed: true
+
+  2026:
+    nominal_gdp_mron: 2086300.0
+    real_gdp_growth_pct: -0.4
+    gdp_deflator_pct: 8.5
+    private_consumption_real_pct: -1.6
+    gfcf_real_pct: 8.2
+    cpi_avg_pct: 8.4
+    cpi_eop_pct: 6.4
+    avg_gross_wage_ron: 9131.0
+    gross_wage_growth_pct: 4.8
+    employees_thousands: 5491.0
+    employees_growth_pct: -0.6
+    eur_ron_avg: 5.22
+    unemployment_bim_pct: 6.6
+    potential_gdp_growth_pct: 2.5
+    output_gap_pct: -4.24
+    is_observed: false
+
+  2027:
+    nominal_gdp_mron: 2227000.0
+    real_gdp_growth_pct: 1.7
+    gdp_deflator_pct: 5.0
+    private_consumption_real_pct: 1.9
+    gfcf_real_pct: 0.8
+    cpi_avg_pct: 4.6
+    cpi_eop_pct: 3.4
+    avg_gross_wage_ron: 9586.0
+    gross_wage_growth_pct: 5.0
+    employees_thousands: 5518.5
+    employees_growth_pct: 0.5
+    eur_ron_avg: 5.38
+    unemployment_bim_pct: 6.2
+    potential_gdp_growth_pct: 2.4
+    output_gap_pct: -4.90
+    is_observed: false
+
+  2028:
+    nominal_gdp_mron: 2375000.0
+    real_gdp_growth_pct: 2.4
+    gdp_deflator_pct: 4.1
+    private_consumption_real_pct: 2.6
+    gfcf_real_pct: 3.1
+    cpi_avg_pct: 3.3
+    cpi_eop_pct: 3.0
+    avg_gross_wage_ron: 10082.0
+    gross_wage_growth_pct: 5.2
+    employees_thousands: 5584.7
+    employees_growth_pct: 1.2
+    eur_ron_avg: 5.49
+    unemployment_bim_pct: 5.8
+    potential_gdp_growth_pct: 2.2
+    output_gap_pct: -4.71
+    is_observed: false
+
+  2029:
+    nominal_gdp_mron: 2517500.0
+    real_gdp_growth_pct: 2.1
+    gdp_deflator_pct: 3.8
+    private_consumption_real_pct: 2.4
+    gfcf_real_pct: 3.0
+    cpi_avg_pct: 3.0
+    cpi_eop_pct: 2.8
+    avg_gross_wage_ron: 10593.0
+    gross_wage_growth_pct: 5.1
+    employees_thousands: 5646.1
+    employees_growth_pct: 1.1
+    eur_ron_avg: 5.60
+    unemployment_bim_pct: 5.4
+    potential_gdp_growth_pct: 2.1
+    output_gap_pct: -4.71
+    is_observed: false
+
+  2030:
+    # Medium-term extension: real=2.3%, deflator=3.2% => nom=(1.023*1.032-1)=5.5736%
+    nominal_gdp_mron: 2657815.4
+    real_gdp_growth_pct: 2.3
+    gdp_deflator_pct: 3.2
+    private_consumption_real_pct: 2.4
+    gfcf_real_pct: 3.2
+    cpi_avg_pct: 2.7
+    cpi_eop_pct: 2.6
+    avg_gross_wage_ron: 11070.0
+    gross_wage_growth_pct: 4.5
+    employees_thousands: 5674.3
+    employees_growth_pct: 0.5
+    eur_ron_avg: 5.68
+    unemployment_bim_pct: 5.2
+    potential_gdp_growth_pct: 2.0
+    output_gap_pct: -4.42
+    is_observed: false
+
+  2031:
+    # Medium-term extension: real=2.2%, deflator=2.8% => nom=(1.022*1.028-1)=5.0616%
+    nominal_gdp_mron: 2792343.2
+    real_gdp_growth_pct: 2.2
+    gdp_deflator_pct: 2.8
+    private_consumption_real_pct: 2.3
+    gfcf_real_pct: 3.0
+    cpi_avg_pct: 2.5
+    cpi_eop_pct: 2.5
+    avg_gross_wage_ron: 11546.0
+    gross_wage_growth_pct: 4.3
+    employees_thousands: 5697.0
+    employees_growth_pct: 0.4
+    eur_ron_avg: 5.75
+    unemployment_bim_pct: 5.0
+    potential_gdp_growth_pct: 2.0
+    output_gap_pct: -4.23
+    is_observed: false

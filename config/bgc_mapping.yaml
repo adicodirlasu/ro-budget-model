@@ -1,0 +1,117 @@
+# Mapare BGC Cash (MF) <-> ESA 2010 <-> Modulele Modelului
+
+canonical_cash_columns:
+  VENITURI:
+    label: "Venituri totale"
+    side: "revenue"
+    esa_code: "TR"
+    model_module: "M2"
+    is_total: true
+  VEN_FISCALE:
+    label: "Venituri fiscale"
+    side: "revenue"
+    esa_code: "D2+D5"
+    model_module: "M2"
+    is_subtotal: true
+  IMPOZIT_PROFIT:
+    label: "Impozitul pe profit"
+    side: "revenue"
+    esa_code: "D51B"
+    model_module: "M2"
+    macro_proxy: "EBE_nominal"
+  IMPOZIT_VENIT:
+    label: "Impozitul pe salarii și venit"
+    side: "revenue"
+    esa_code: "D51A"
+    model_module: "M2"
+    macro_proxy: "Wage_bill_and_dividends"
+  TVA:
+    label: "Taxa pe valoarea adăugată"
+    side: "revenue"
+    esa_code: "D211"
+    model_module: "M2"
+    macro_proxy: "Private_consumption_and_GFCF"
+  ACCIZE:
+    label: "Accize"
+    side: "revenue"
+    esa_code: "D212_D214"
+    model_module: "M2"
+    macro_proxy: "Real_consumption_volumes"
+  CONTRIBUTII:
+    label: "Contribuții de asigurări"
+    side: "revenue"
+    esa_code: "D61"
+    model_module: "M2"
+    macro_proxy: "Gross_wage_bill"
+  VEN_NEFISCALE:
+    label: "Venituri nefiscale"
+    side: "revenue"
+    esa_code: "D4_P11"
+    model_module: "M2"
+    macro_proxy: "Exogenous_SOE_dividends"
+
+  CHELTUIELI:
+    label: "Cheltuieli totale"
+    side: "expenditure"
+    esa_code: "TE"
+    model_module: "M3"
+    is_total: true
+  PERSONAL:
+    label: "Cheltuieli de personal"
+    side: "expenditure"
+    esa_code: "D1"
+    model_module: "M3"
+    driver: "Public_headcount_x_wage"
+  BUNURI_SERVICII:
+    label: "Bunuri și servicii"
+    side: "expenditure"
+    esa_code: "P2"
+    model_module: "M3"
+    driver: "CPI_and_health_volumes"
+  DOBANZI:
+    label: "Dobânzi"
+    side: "expenditure"
+    esa_code: "D41"
+    model_module: "M3_from_M6"
+    driver: "Endogenous_debt_service"
+  SUBVENTII:
+    label: "Subvenții"
+    side: "expenditure"
+    esa_code: "D3"
+    model_module: "M3"
+    driver: "Programmatic"
+  ASISTENTA_SOCIALA:
+    label: "Asistență socială"
+    side: "expenditure"
+    esa_code: "D62"
+    model_module: "M3"
+    driver: "Pensions_L360_and_unemployment"
+  CAPITAL:
+    label: "Cheltuieli de capital"
+    side: "expenditure"
+    esa_code: "P51G_national"
+    model_module: "M3"
+    driver: "National_investment_capex"
+
+  SOLD:
+    label: "Excedent (+) / Deficit (-)"
+    side: "balance"
+    esa_code: "B9_cash_proxy"
+    model_module: "M5_M7"
+    identity: "VENITURI - CHELTUIELI"
+
+detalii_bgc_extract_patterns:
+  EU_GRANTS_REVENUE:
+    - "Sume primite de la UE"
+    - "asistenta financiara nerambursabila"
+    - "PNRR"
+  PNRR_EXPENDITURE:
+    - "PNRR"
+    - "Redresare si Rezilienta"
+  FEN_POSTADERARE:
+    - "fonduri externe nerambursabile"
+    - "FEN"
+  PROPERTY_TAXES:
+    - "Impozite si taxe pe proprietate"
+  OTHER_TRANSFERS:
+    - "Alte transferuri"

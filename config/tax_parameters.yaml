@@ -1,0 +1,69 @@
+# Parametri fiscali și legislativi ai României (2024–2027)
+# Surse: Codul Fiscal, Legea nr. 141/2025, OUG nr. 89/2025, OUG nr. 8/2026, Legea nr. 360/2023, Legea nr. 69/2010
+
+vat:
+  standard_rate:
+    "2024": 0.19
+    "2025_h1": 0.19
+    "2025_from_aug": 0.21   # Legea nr. 141/2025 (1 aug 2025)
+    "2026": 0.21
+    "2027": 0.21
+  reduced_rates:
+    "2024": [0.09, 0.05]
+    "2025_from_aug": [0.11]  # Cotă unică redusă 11% (Legea 141/2025)
+    "2026": [0.11]
+  exemption_threshold_ron:
+    "2024": 300000
+    "2026": 395000
+  cash_accounting_threshold_ron:
+    "2026": 5000000          # OUG 8/2026
+  compliance_gap_baseline: 0.30
+
+social_contributions:
+  cas_rate: 0.25             # Pensii
+  cass_rate: 0.10            # Sănătate
+  cam_rate: 0.0225           # Contribuția asiguratorie pentru muncă
+  pillar_2_diversion_rate: 0.0475
+  cass_independent_cap_min_wages_2026: 72
+  minimum_gross_wage_ron:
+    "2025": 4050
+    "2026_h1": 4050
+    "2026_h2": 4325          # De la 1 iulie 2026
+  minimum_wage_tax_free_ron:
+    "2026_h1": 300
+    "2026_h2": 200
+
+income_and_corporate_tax:
+  pit_standard_rate: 0.10
+  dividend_tax_rate:
+    "2025": 0.10
+    "2026": 0.16             # Majorat de la 1 ian 2026
+  crypto_and_other_rate_2026: 0.16
+  cit_standard_rate: 0.16
+  imca_turnover_tax:
+    "2026": 0.005            # Redus la 0.5% (>50 mil. EUR)
+    "2027": 0.0              # Abrogare programată
+  bank_turnover_surtax:
+    "2025_h1": 0.02
+    "2025_from_jul": 0.04    # Majorată de la 2% la 4% (1 iul 2025)
+    "2026": 0.04
+  micro_enterprise:
+    turnover_cap_eur_2026: 100000
+    single_rate_2026: 0.01   # OUG nr. 89/2025 (cota 3% eliminată)
+
+pensions_law_360_2023:
+  vpr_ron:
+    "2024_sep": 81.0
+    "2025": 81.0             # Înghețat
+    "2026": 81.0             # Înghețat
+  indexation_formula: "lagged_cpi_avg + 0.5 * lagged_real_gross_wage_growth"
+  statutory_2027_estimate: 0.073
+
+fiscal_rules:
+  debt_thresholds_law_69_2010_pct_gdp: [45.0, 50.0, 55.0, 60.0]
+  pbsntm_2025_2031:
+    net_expenditure_avg_growth_cap: 0.052
+    esa_deficit_target_2031_pct_gdp: 2.8
+    public_wage_target_2031_pct_gdp: 8.3
+    current_revenue_target_2031_pct_gdp: 32.0
+  mourre_semi_elasticity_ro: 0.36

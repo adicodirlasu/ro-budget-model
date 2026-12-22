@@ -1,0 +1,121 @@
+{
+  "timestamp_utc": "2026-12-13T14:42:43Z",
+  "steps": {
+    "local_etl": {
+      "status": "skipped",
+      "reason": "--skip-local-etl"
+    },
+    "online_fetch": {
+      "status": "skipped",
+      "reason": "--skip-online"
+    },
+    "Calibrate Seasonality": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.35
+    },
+    "Calibrate Revenues": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.99
+    },
+    "Calibrate Financing & MC": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 1.02
+    },
+    "Phase 3 BGC Core": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.45
+    },
+    "Phase 4 Integrated Solver": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 3.69
+    },
+    "Phase 5 Scenarios & Tornado": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 10.12
+    },
+    "Phase 5 Monte Carlo": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 125.18
+    },
+    "monthly_bulletin_pre": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.47
+    },
+    "final_report": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.36
+    },
+    "research_paper": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.35
+    },
+    "ppt_charts": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.35
+    },
+    "build_pptx": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.1
+    },
+    "monthly_bulletin_final": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.68
+    }
+  },
+  "tests": {
+    "test_deliverables_paper_and_ppt.py": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.08
+    },
+    "test_monthly_refresh.py": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.38
+    },
+    "test_phase1_accounting.py": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.34
+    },
+    "test_phase1b_integration.py": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.31
+    },
+    "test_phase2_calibration.py": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.33
+    },
+    "test_phase3_bgc_core.py": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 0.44
+    },
+    "test_phase4_integrated.py": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 2.66
+    },
+    "test_phase5_scenarios_and_mc.py": {
+      "ok": true,
+      "returncode": 0,
+      "duration_sec": 6.28
+    }
+  },
+  "overall_ok": true
+}

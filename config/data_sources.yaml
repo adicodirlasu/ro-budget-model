@@ -1,0 +1,228 @@
+# Configurarea surselor de date reale — Faza 1 & 1b (Romania Budget Model)
+project:
+  name: "Romania BGC Forecast & Financing Model"
+  phase: "1b"
+  base_currency: "RON"
+  historical_window:
+    start: "2006-01"
+    end: "2026-12"
+  forecast_horizon:
+    start_year: 2026
+    end_year: 2032
+
+local_sources:
+  google_drive_root: "/Users/adicodirlasu/Library/CloudStorage/GoogleDrive-adicodirlasu@gmail.com/My Drive/AI/Data"
+  budget_support_root: "/Users/adicodirlasu/Library/CloudStorage/GoogleDrive-adicodirlasu@gmail.com/My Drive/AI/Data/Date suport buget"
+  onedrive_macro_root: "/Users/adicodirlasu/Library/CloudStorage/OneDrive-Personal/My Work/Professional/AI/Codex/Date macro"
+
+  datasets:
+    # --- Faza 1: Execuție BGC, Datorie, Macro & Sector Bancar/Extern ---
+    bgc_execution_xlsx:
+      path: "${google_drive_root}/Executie bugetara/Executie_bugetara_2006_prezent.xlsx"
+      sheets: ["Ghid", "Cumulat", "Lunar", "Anual", "Dictionar", "Detalii BGC"]
+      frequency: "monthly_annual"
+      basis: "cash"
+      unit: "million_RON"
+
+    debt_eurostat_quarterly_csv:
+      path: "${google_drive_root}/Datorie publica/eurostat/datorie_trimestriala_instrumente.csv"
+      frequency: "quarterly"
+      basis: "ESA2010"
+
+    debt_eurostat_json:
+      path: "${google_drive_root}/Datorie publica/eurostat/gov_10q_ggdebt_RO_S13.json"
+      frequency: "quarterly"
+      basis: "ESA2010"
+
+    debt_service_projections:
+      path: "${google_drive_root}/Datorie publica/date/proiectii_serviciu_2026_2035.csv"
+      frequency: "annual_projection"
+      source_authority: "Ministerul Finantelor"
+
+    retail_tezaur_fidelis:
+      path: "${google_drive_root}/Datorie publica/date/subscrieri_tezaur_fidelis.csv"
+      frequency: "issue_level"
+
+    eurobonds_issuance:
+      path: "${google_drive_root}/Datorie publica/date/euroobligatiuni_emisiuni_redeschideri.csv"
+      frequency: "issue_level"
+
+    auctions_results:
+      path: "${google_drive_root}/Datorie publica/date/rezultate_licitatii.csv"
+      frequency: "auction_level"
+
+    debt_monthly_reports_cells:
+      path: "${google_drive_root}/Datorie publica/date/rapoarte_lunare_celule.csv"
+      frequency: "monthly_cells"
+
+    debt_strategies_cells:
+      path: "${google_drive_root}/Datorie publica/date/strategii_celule.csv"
+      frequency: "strategy_cells"
+
+    debt_holders_bnr:
+      path: "${google_drive_root}/Datorie publica/bnr/detineri_trimestriale.csv"
+      frequency: "quarterly"
+      source_authority: "BNR"
+
+    ron_benchmarks_daily:
+      path: "${google_drive_root}/Date obligatiuni RON/ro_ron_benchmarks_daily_lseg.csv"
+      frequency: "daily"
+
+    eurobonds_daily_lseg:
+      path: "${google_drive_root}/Date obligatiuni valuta/ro_eurobonds_daily_lseg_long.csv"
+      frequency: "daily"
+
+    fixed_income_coverage:
+      path: "${google_drive_root}/Fixed Income/acoperire_serii.csv"
+      frequency: "metadata"
+
+    banking_sector_xlsx:
+      path: "${google_drive_root}/Sector bancar/Sector_bancar_Romania.xlsx"
+      sheets: ["Ghid", "Lunar", "Trimestrial", "Anual", "Catalog", "Ultimele date"]
+      frequency: "monthly_quarterly_annual"
+
+    external_sector_xlsx:
+      path: "${google_drive_root}/Sector extern/Sector_extern_Romania.xlsx"
+      sheets: ["Ghid", "Lunar", "Trimestrial", "Anual", "Catalog"]
+      frequency: "monthly_quarterly_annual"
+
+    macro_monthly_csv:
+      path: "${onedrive_macro_root}/Date_macro_financiare.csv"
+      frequency: "monthly"
+
+    macro_daily_csv:
+      path: "${onedrive_macro_root}/Date_macro_financiare_zilnic.csv"
+      frequency: "daily"
+
+    macro_workbook_xlsx:
+      path: "${onedrive_macro_root}/Date_macro_financiare.xlsx"
+      sheets: ["Date trimestriale", "Metadate"]
+      frequency: "quarterly"
+
+    bnr_govbonds_daily_xlsx:
+      path: "${onedrive_macro_root}/Preturi_zilnice_titluri_stat_BNR.xlsx"
+      frequency: "daily"
+
+    # --- Faza 1b: Date suport buget (Google Drive: AI/Data/Date suport buget) ---
+    eurostat_gov_10a_main:
+      path: "${budget_support_root}/eurostat/gov_10a_main.csv"
+      frequency: "annual"
+      basis: "ESA2010"
+
+    eurostat_gov_10dd_edpt1:
+      path: "${budget_support_root}/eurostat/gov_10dd_edpt1.csv"
+      frequency: "annual"
+      basis: "ESA2010_EDP"
+
+    eurostat_gov_10q_ggnfa:
+      path: "${budget_support_root}/eurostat/gov_10q_ggnfa.csv"
+      frequency: "quarterly"
+      basis: "ESA2010"
+
+    eurostat_gov_10a_exp:
+      path: "${budget_support_root}/eurostat/gov_10a_exp.csv"
+      frequency: "annual"
+      basis: "ESA2010_COFOG"
+
+    eurostat_nasa_10_nf_tr:
+      path: "${budget_support_root}/eurostat/nasa_10_nf_tr.csv"
+      frequency: "annual"
+      basis: "ESA2010"
+
+    eurostat_proj_23np:
+      path: "${budget_support_root}/eurostat/proj_23np.csv"
+      frequency: "annual_projection"
+
+    eurostat_demo_pjanind:
+      path: "${budget_support_root}/eurostat/demo_pjanind.csv"
+      frequency: "annual"
+
+    ameco_romania:
+      path: "${budget_support_root}/ameco/ameco_romania_istoric_si_prognoza.csv"
+      frequency: "annual"
+
+    edp_cash_esa_bridge:
+      path: "${budget_support_root}/fiscal/edp_punte_cash_esa_2A_2D.csv"
+      frequency: "annual"
+
+    ce_net_expenditure_drm:
+      path: "${budget_support_root}/fiscal/ce_cheltuieli_nete_drm_agregat.csv"
+      frequency: "annual"
+
+    fiscal_drm_inventory:
+      path: "${budget_support_root}/fiscal/masuri_fiscale_discretionare.csv"
+      frequency: "event_level"
+
+    vat_compliance_gap:
+      path: "${budget_support_root}/fiscal/vat_compliance_gap_latest.csv"
+      frequency: "annual"
+
+    cnsp_macro_vintages:
+      path: "${budget_support_root}/prognoze/cnsp_macroeconomie_vintage.csv"
+      frequency: "annual_vintages"
+
+    pbsntm_edp_ceilings:
+      path: "${budget_support_root}/prognoze/plafoane_cheltuieli_nete_pbsntm_edp.csv"
+      frequency: "annual"
+
+    ins_gross_payroll_monthly:
+      path: "${budget_support_root}/ins/baze_salariale_lunare_model.csv"
+      frequency: "monthly"
+
+    mf_public_posts_monthly:
+      path: "${budget_support_root}/ins/mf_posturi_occupate_sector_public.csv"
+      frequency: "monthly"
+
+    ins_pensioners_annual:
+      path: "${budget_support_root}/ins/PNS101A_pensionari_tip_pensie.csv"
+      frequency: "annual"
+
+    cnpp_pensioners_monthly:
+      path: "${budget_support_root}/pensii/cnpp_pensionari_lunar.csv"
+      frequency: "monthly"
+
+    cnpp_totals_republished:
+      path: "${budget_support_root}/pensii/cnpp_total_republicari.csv"
+      frequency: "monthly"
+
+    cnpp_bass_parameters:
+      path: "${budget_support_root}/pensii/cnpp_parametri_bass.csv"
+      frequency: "period_level"
+
+    asf_pillar2_portfolio:
+      path: "${budget_support_root}/pensii/asf_pilon_ii_contributii_portofoliu.csv"
+      frequency: "monthly"
+
+    eu_pnrr_safe_calendar:
+      path: "${budget_support_root}/fonduri_ue/calendar_pnrr_safe.csv"
+      frequency: "event_level"
+
+    eu_cohesion_cumulative:
+      path: "${budget_support_root}/fonduri_ue/coeziune_2021_2027_plati_cumulative.csv"
+      frequency: "annual_cumulative"
+
+    sovereign_eur_usd_curves_daily:
+      path: "${budget_support_root}/finantare/curbe_suverane_eur_usd_zilnic.csv"
+      frequency: "daily"
+
+    treasury_buffer_observations:
+      path: "${budget_support_root}/finantare/buffer_trezorerie_observatii_publice.csv"
+      frequency: "sparse_observations"
+
+missing_external_sources:
+  optional_non_blocking:
+    - id: "historical_drm_2015_2023"
+      provider: "Consiliul Fiscal (Rapoarte Anuale 2015-2023)"
+      description: "Defalcarea individuală pe taxe a DRM (2015-2023) pentru ajustarea Prest pură pe fiecare linie de venit (EC oferă DRM agregat 2024-2027, iar inventarul curent acoperă 2025-2026)"
+      target_module: "M2 (Faza 2)"
+      automatable: false
+    - id: "cnpp_avg_points_and_8_months"
+      provider: "CNPP (statistici lunare)"
+      description: "Punctajul mediu lunar nu este publicat separat în tabelele CNPP (poate fi aproximat prin pensie_medie / VPR), iar 8 luni cu layout diferit (inclusiv 2025-09..12 și 2026-01..06) au totaluri acoperite parțial prin cnpp_total_republicari.csv"
+      target_module: "M3"
+      automatable: false
+    - id: "treasury_buffer_continuous"
+      provider: "Ministerul Finanțelor / Curtea de Conturi"
+      description: "Nu există o serie publică lunară continuă pentru Buffer-ul Trezoreriei (avem 5 ancore documentate 2014-2026); în model se inițializează cu ultima ancoră și rulează endogen din fluxurile GFN"
+      target_module: "M5"
+      automatable: false

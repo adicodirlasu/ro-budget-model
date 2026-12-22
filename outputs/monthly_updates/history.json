@@ -1,0 +1,249 @@
+{
+  "entries": [
+    {
+      "month_key": "2026-12",
+      "run_date": "2026-12-13 16:45",
+      "latest_bgc_month": "2026-10",
+      "latest_esa_quarter": "2026-Q2",
+      "online_timestamp_utc": "2026-12-13T14:42:17Z",
+      "kpis": {
+        "base_esa_2026_pct_gdp": -6.112,
+        "base_cash_2026_pct_gdp": -5.769,
+        "base_debt_2026_pct_gdp": 60.808,
+        "base_esa_2031_pct_gdp": -4.225,
+        "base_debt_2031_pct_gdp": 68.603,
+        "base_gfn_2031_pct_gdp": 11.536,
+        "base_dobanzi_2031_mld": 110.13,
+        "s1_esa_2031_pct_gdp": -2.797,
+        "s1_debt_2031_pct_gdp": 64.656,
+        "s1_gfn_2031_pct_gdp": 10.021,
+        "s1_dobanzi_2031_mld": 101.83,
+        "mc_s0_prob_debt_gt_70": 43.2,
+        "mc_s1_prob_debt_gt_70": 22.2,
+        "mc_s1_prob_esa_le_3": 58.6,
+        "asw_10y_r2": 0.8448
+      },
+      "online_sources": {
+        "eurostat": {
+          "datasets": {
+            "gov_10q_ggdebt": {
+              "status": "ok",
+              "rows": 212,
+              "latest_period": "2026-Q2"
+            },
+            "gov_10q_ggnfa": {
+              "status": "ok",
+              "rows": 6137,
+              "latest_period": "2026-Q2"
+            },
+            "gov_10dd_edpt1": {
+              "status": "ok",
+              "rows": 880,
+              "latest_period": "2025"
+            },
+            "prc_hicp_manr": {
+              "status": "ok",
+              "rows": 348,
+              "latest_period": "2025-12"
+            }
+          },
+          "overlay": {
+            "debt_quarterly_esa_added_rows": 0,
+            "debt_quarterly_latest_quarter": "2026-Q2",
+            "esa_quarterly_added_quarters": [],
+            "esa_quarterly_latest_online": "2026-Q2",
+            "edp_annual_added_years": [],
+            "edp_annual_latest_online": 2025
+          }
+        },
+        "bnr_fx": {
+          "status": "ok",
+          "provider": "ecb_exr_daily_fallback",
+          "rows": 60,
+          "overlay": {
+            "added_rows": 18,
+            "latest_date": "2026-12-11",
+            "latest_eur_ron": 5.3491
+          }
+        },
+        "ecb": {
+          "status": "ok",
+          "rows": 395,
+          "latest_ro_10y": [
+            {
+              "TIME_PERIOD": "2026-11",
+              "RO_10Y_HARMONISED_LTIR": 6.42
+            }
+          ],
+          "latest_euribor_3m": [
+            {
+              "TIME_PERIOD": "2026-11",
+              "EURIBOR_3M": 2.7874762
+            }
+          ]
+        },
+        "mfinante": {
+          "current_local_bgc_max_ym": "2026-10",
+          "pages": {
+            "executie_bgc": {
+              "status": "ok",
+              "total_links": 1601,
+              "latest_detected_ym": "2026-10",
+              "newer_than_local_count": 0,
+              "top_links": [
+                {
+                  "url": "https://mfinante.gov.ro/planul-bugetar-structural-national-pe-termen-mediu-2025-2031",
+                  "label": "Planul bugetar-structural național pe termen mediu - 2025-2031",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/bugetul-mfp",
+                  "label": "Bugetul MF",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/mfp-bugetul",
+                  "label": "Bugetul MF",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/informatii-publice/bugetul-mfp/lista-obiective-de-investitii",
+                  "label": "Listă obiective de investiții",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/bugetul-pentru-cetateni",
+                  "label": "Bugetul pentru cetățeni",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/raportare-statistica-privind-datoria-publica-public-sector-debt-statistics",
+                  "label": "Raportare statistică privind datoria publică - Public Sector Debt Statistics",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/ro/web/trezor",
+                  "label": "Datorie publică",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/domenii/buget",
+                  "label": "Bugetul de stat",
+                  "ext": "other",
+                  "detected_ym": ""
+                }
+              ],
+              "downloaded_xlsx": []
+            },
+            "datorie_publica": {
+              "status": "ok",
+              "total_links": 9,
+              "latest_detected_ym": "",
+              "newer_than_local_count": 0,
+              "top_links": [
+                {
+                  "url": "https://mfinante.gov.ro/ro/web/trezor/strategie",
+                  "label": "Strategia de administrare a datoriei publice -->",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/ro/web/trezor/strategia-de-management-a-datoriei",
+                  "label": "Strategia de management a datoriei",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/ro/web/trezor/datorie-guvernamentala",
+                  "label": "Datorie publică",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/ro/web/trezor/datorie-locala",
+                  "label": "Autorizări împrumuturi datorie locală",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/ro/web/trezor/legislatie-datorie-guvernamentala",
+                  "label": "Legislație datorie guvernamentală",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/ro/web/trezor/legislatie-datorie-locala",
+                  "label": "Legislație datorie locală",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/ro/web/trezor/datorie-publica-a-romaniei-conform-legislatiei-nationale-oug-nr-64-2007-",
+                  "label": "Datoria publică a României conform legislației naționale (OUG nr 64 2007)",
+                  "ext": "other",
+                  "detected_ym": ""
+                },
+                {
+                  "url": "https://mfinante.gov.ro/documents/1591083/5218601/Informaretitluridestatprescrise1947.pdf",
+                  "label": "",
+                  "ext": "pdf",
+                  "detected_ym": ""
+                }
+              ],
+              "downloaded_xlsx": []
+            }
+          }
+        }
+      },
+      "tests_summary": {
+        "test_deliverables_paper_and_ppt.py": {
+          "ok": true,
+          "returncode": 0,
+          "duration_sec": 0.08
+        },
+        "test_monthly_refresh.py": {
+          "ok": true,
+          "returncode": 0,
+          "duration_sec": 0.38
+        },
+        "test_phase1_accounting.py": {
+          "ok": true,
+          "returncode": 0,
+          "duration_sec": 0.34
+        },
+        "test_phase1b_integration.py": {
+          "ok": true,
+          "returncode": 0,
+          "duration_sec": 0.31
+        },
+        "test_phase2_calibration.py": {
+          "ok": true,
+          "returncode": 0,
+          "duration_sec": 0.33
+        },
+        "test_phase3_bgc_core.py": {
+          "ok": true,
+          "returncode": 0,
+          "duration_sec": 0.44
+        },
+        "test_phase4_integrated.py": {
+          "ok": true,
+          "returncode": 0,
+          "duration_sec": 2.66
+        },
+        "test_phase5_scenarios_and_mc.py": {
+          "ok": true,
+          "returncode": 0,
+          "duration_sec": 6.28
+        }
+      }
+    }
+  ]
+}

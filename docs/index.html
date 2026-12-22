@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self';" />
+  <title>RO-BGC / DSA — Model Integrat Buget, Finanțare și Datorie Publică România (2024–2031)</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <script src="assets/plotly.min.js" defer></script>
+  <script src="assets/charts_data.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body class="lang-ro">
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">RO-BGC / DSA <span class="tag"><span class="ro">ROMÂNIA</span><span class="en">ROMANIA</span></span></a>
+      <div class="nav-links">
+        <a href="#top"><span class="ro">Sumar</span><span class="en">Summary</span></a>
+        <a href="#dashboard"><span class="ro">Dashboard Interactiv</span><span class="en">Interactive Dashboard</span></a>
+        <a href="#simulator"><span class="ro">Simulator Fiscal</span><span class="en">Fiscal Simulator</span></a>
+        <a href="#metodologie"><span class="ro">Metodologie &amp; Ecuații</span><span class="en">Methodology &amp; Equations</span></a>
+        <a href="#descarcari"><span class="ro">Research Paper &amp; Descărcări</span><span class="en">Research Paper &amp; Downloads</span></a>
+        <a class="gh-btn" href="https://github.com/adicodirlasu/ro-budget-model" target="_blank" rel="noopener">GitHub Repo</a>
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" id="btnLangRo">RO</button>
+          <button type="button" class="lang-btn" id="btnLangEn">EN</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-badges">
+        <span class="hbadge ok"><span class="ro">Reconciliere Exactă: Cash–ESA–GFN–Snowball (0.00 RON reziduu)</span><span class="en">Exact Reconciliation: Cash–ESA–GFN–Snowball (0.00 RON residual)</span></span>
+        <span class="hbadge gold"><span class="ro">8 Module Cuplate + Spread Endogen + Monte Carlo Cholesky (N=500)</span><span class="en">8 Coupled Modules + Endogenous Spread + Cholesky Monte Carlo (N=500)</span></span>
+        <span class="hbadge"><span class="ro">Date Live: MF, Eurostat, BNR, BCE, CNSP, ASF Pilon II</span><span class="en">Live Data: MoF, Eurostat, NBR, ECB, CNSP, ASF Pillar II</span></span>
+        <span class="hbadge"><span class="ro">Actualizat: 2026-12-13 16:45 | BGC: 2026-10 | ESA: 2026-Q2</span><span class="en">Updated: 2026-12-13 16:45 | BGC: 2026-10 | ESA: 2026-Q2</span></span>
+      </div>
+      <h1><span class="ro">Model Integrat de Forecast Bugetar, Finanțare și Datorie Publică — România (RO-BGC / DSA)</span><span class="en">Integrated Budget, Deficit Financing &amp; Public Debt Sustainability Model — Romania (RO-BGC / DSA)</span></h1>
+      <p class="lead">
+        <span class="ro">Platformă cantitativă cu actualizare lunară pe orizontul 2024–2031 ce cuplează în punct fix execuția Bugetului General Consolidat (cash), puntea contabilă Cash–ESA 2010, regula europeană PBSNTM/EDP, finanțarea GFN pe 5 canale cu spread suveran endogen și simulări stochastice Monte Carlo (Cholesky 5×5).</span>
+        <span class="en">Monthly refreshed 2024–2031 quantitative platform coupling Consolidated General Budget cash execution, the Cash–ESA 2010 bridge, the EU PBSNTM/EDP net expenditure rule, 5-channel GFN financing with endogenous sovereign spreads, and Cholesky Monte Carlo (5×5) debt sustainability fan charts.</span>
+      </p>
+      <div class="cta-row">
+        <a class="cta primary" href="#dashboard"><span class="ro">Explorează Dashboard-ul Interactiv</span><span class="en">Explore Interactive Dashboard</span></a>
+        <a class="cta secondary" href="downloads/Research_Paper_Romania_Fiscal_DSA_Model.pdf" target="_blank" rel="noopener"><span class="ro">Descarcă Research Paper (PDF)</span><span class="en">Download Research Paper (PDF)</span></a>
+        <a class="cta outline" href="downloads/Prezentare_Model_Buget_Romania_2024_2031.pptx" download><span class="ro">Descarcă Prezentare (PPTX)</span><span class="en">Download Presentation (PPTX)</span></a>
+        <a class="cta outline" href="downloads/Raport_Actualizare_Lunara_latest.pdf" target="_blank" rel="noopener"><span class="ro">Buletin Lunar (PDF)</span><span class="en">Monthly Bulletin (PDF)</span></a>
+      </div>
+      <div class="kpi-hero-grid">
+        <div class="kpi-hero-card">
+          <div class="lbl"><span class="ro">Ancoră 2026 (Baseline Cuplat)</span><span class="en">2026 Anchor (Coupled Baseline)</span></div>
+          <div class="val">ESA -6.11% | 60.81%</div>
+          <div class="sub"><span class="ro">Cash -5.77% PIB | Dobânzi 65.7 mld. | GFN 12.44%</span><span class="en">Cash -5.77% GDP | Interest 65.7 bn | GFN 12.44%</span></div>
+        </div>
+        <div class="kpi-hero-card sky">
+          <div class="lbl"><span class="ro">S0 Baseline 2031 (Politici Curente)</span><span class="en">2031 S0 Baseline (Current Policies)</span></div>
+          <div class="val">ESA -4.22% | 68.60%</div>
+          <div class="sub"><span class="ro">Dobânzi 110.1 mld. | P(Datorie &gt; 70%) = 43.2%</span><span class="en">Interest 110.1 bn | P(Debt &gt; 70%) = 43.2%</span></div>
+        </div>
+        <div class="kpi-hero-card green">
+          <div class="lbl"><span class="ro">S1 Consolidare Mixtă PBSNTM (2031)</span><span class="en">2031 S1 Mixed Consolidation PBSNTM</span></div>
+          <div class="val">ESA -2.80% | 64.66%</div>
+          <div class="sub"><span class="ro">P(Datorie &gt; 70%) = 22.2% | P(ESA ≤ -3%) = 58.6%</span><span class="en">P(Debt &gt; 70%) = 22.2% | P(ESA ≤ -3%) = 58.6%</span></div>
+        </div>
+        <div class="kpi-hero-card red">
+          <div class="lbl"><span class="ro">S6 Stres Downgrade Junk (2031)</span><span class="en">2031 S6 Junk Downgrade Stress</span></div>
+          <div class="val">ESA -5.64% | 75.28%</div>
+          <div class="sub"><span class="ro">+225 bps, +10% FX | Dobânzi 148.3 mld. | GFN 12.80%</span><span class="en">+225 bps, +10% FX | Interest 148.3 bn | GFN 12.80%</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="sec" id="dashboard">
+      <h2 class="sec-title"><span class="ro">1. Dashboard Interactiv — Scenarii, Monte Carlo, Finanțare și Validare</span><span class="en">1. Interactive Dashboard — Scenarios, Monte Carlo, Financing &amp; Validation</span></h2>
+      <p class="sec-sub"><span class="ro">Explorează cele 8 scenarii cuplate (S0–S7), conurile stochastice Monte Carlo (N=500), structura BGC &amp; fonduri UE, alocarea GFN și descompunerea Snowball, precum și matricea Tornado și testele de audit.</span><span class="en">Explore all 8 coupled scenarios (S0–S7), Monte Carlo fan charts (N=500), budget &amp; EU funds structure, GFN allocation and Maastricht snowball decomposition, plus Tornado sensitivities and audit tests.</span></p>
+
+      <div class="tab-bar" id="dashTabs">
+        <button type="button" class="tab-btn active" data-tab="t-scen"><span class="ro">Scenarii 2024–2031</span><span class="en">2024–2031 Scenarios</span></button>
+        <button type="button" class="tab-btn" data-tab="t-mc"><span class="ro">Monte Carlo (N=500)</span><span class="en">Monte Carlo (N=500)</span></button>
+        <button type="button" class="tab-btn" data-tab="t-bgc"><span class="ro">Structură BGC &amp; UE</span><span class="en">BGC &amp; EU Funds</span></button>
+        <button type="button" class="tab-btn" data-tab="t-fin"><span class="ro">Finanțare GFN &amp; Snowball</span><span class="en">GFN &amp; Snowball</span></button>
+        <button type="button" class="tab-btn" data-tab="t-val"><span class="ro">Tornado &amp; Validare</span><span class="en">Tornado &amp; Validation</span></button>
+      </div>
+
+      <div id="t-scen" class="tab-pane active">
+        <div class="grid-2">
+          <div class="panel"><div id="fig_scen_esa"></div></div>
+          <div class="panel"><div id="fig_scen_debt"></div></div>
+        </div>
+        <div class="panel"><div id="fig_scen_int_gfn"></div></div>
+        <div class="panel">
+          <h3><span class="ro">Sinteză Comparativă pe Cele 8 Scenarii Cuplate (S0–S7)</span><span class="en">Summary Comparison Across All 8 Coupled Scenarios (S0–S7)</span></h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Scenariu</th><th>ESA 2027</th><th>ESA 2031</th><th>CAB 2031</th>
+                  <th><span class="ro">Datorie 2031</span><span class="en">Debt 2031</span></th>
+                  <th>GFN 2031</th>
+                  <th><span class="ro">Dobânzi 2031 (mld.)</span><span class="en">Interest 2031 (bn)</span></th>
+                  <th><span class="ro">PIB Mediu 27–31</span><span class="en">Avg GDP 27–31</span></th>
+                  <th><span class="ro">Convergență</span><span class="en">Convergence</span></th>
+                </tr>
+              </thead>
+              <tbody><tr><td><b><code>S0_Baseline</code></b></td><td>-5.49%</td><td><b>-4.22%</b></td><td>-2.70%</td><td><b>68.60%</b></td><td>11.54%</td><td>110.13</td><td>2.14%</td><td><span class="pill-pass">OK (21)</span></td></tr>
+<tr class="row-highlight"><td><b><code>S1_PBSNTM_Mixt_28</code></b></td><td>-4.96%</td><td><b>-2.80%</b></td><td>-1.00%</td><td><b>64.66%</b></td><td>10.02%</td><td>101.83</td><td>1.99%</td><td><span class="pill-pass">OK (21)</span></td></tr>
+<tr><td><b><code>S2_Consolidare_Venituri</code></b></td><td>-4.53%</td><td><b>-2.87%</b></td><td>-1.14%</td><td><b>63.78%</b></td><td>10.07%</td><td>100.17</td><td>2.03%</td><td><span class="pill-pass">OK (21)</span></td></tr>
+<tr><td><b><code>S3_Consolidare_Cheltuieli</code></b></td><td>-5.25%</td><td><b>-2.89%</b></td><td>-1.06%</td><td><b>65.68%</b></td><td>10.14%</td><td>103.77</td><td>1.97%</td><td><span class="pill-pass">OK (21)</span></td></tr>
+<tr class="row-stress"><td><b><code>S4_Derapaj_L360_Social</code></b></td><td>-5.85%</td><td><b>-5.52%</b></td><td>-4.29%</td><td><b>72.11%</b></td><td>12.90%</td><td>118.30</td><td>2.30%</td><td><span class="pill-pass">OK (20)</span></td></tr>
+<tr><td><b><code>S5_Stagflatie_Recesiune</code></b></td><td>-5.73%</td><td><b>-4.97%</b></td><td>-2.34%</td><td><b>71.81%</b></td><td>12.41%</td><td>129.28</td><td>1.53%</td><td><span class="pill-pass">OK (22)</span></td></tr>
+<tr class="row-stress"><td><b><code>S6_Downgrade_Junk</code></b></td><td>-5.79%</td><td><b>-5.64%</b></td><td>-3.71%</td><td><b>75.28%</b></td><td>12.80%</td><td>148.27</td><td>1.92%</td><td><span class="pill-pass">OK (23)</span></td></tr>
+<tr><td><b><code>S7_EU_Absorbtie_Minus_25</code></b></td><td>-5.54%</td><td><b>-4.39%</b></td><td>-2.58%</td><td><b>69.90%</b></td><td>11.86%</td><td>110.54</td><td>2.25%</td><td><span class="pill-pass">OK (22)</span></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3><span class="ro">Traiectoria Anuală Baseline Cuplată (2024–2031, % PIB)</span><span class="en">Annual Coupled Baseline Trajectory (2024–2031, % GDP)</span></h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><span class="ro">An</span><span class="en">Year</span></th>
+                  <th><span class="ro">PIB (mld.)</span><span class="en">GDP (bn)</span></th>
+                  <th><span class="ro">Venituri</span><span class="en">Revenues</span></th>
+                  <th><span class="ro">Cheltuieli</span><span class="en">Expend.</span></th>
+                  <th>Cash</th><th>ESA B.9</th><th>CAB</th>
+                  <th><span class="ro">Dobânzi (mld.)</span><span class="en">Interest (bn)</span></th>
+                  <th>GFN</th><th>ASW (bps)</th>
+                  <th><span class="ro">Datorie EDP</span><span class="en">EDP Debt</span></th>
+                  <th>r − g (pp)</th>
+                </tr>
+              </thead>
+              <tbody><tr><td><b>2024 (R)</b></td><td>1,767.5</td><td>32.51%</td><td>41.15%</td><td>-8.64%</td><td><b>-9.15%</b></td><td>-8.67%</td><td>36.28</td><td>—</td><td>—</td><td><b>54.59%</b></td><td>—</td></tr>
+<tr><td><b>2025 (R)</b></td><td>1,929.9</td><td>34.34%</td><td>41.90%</td><td>-7.57%</td><td><b>-7.76%</b></td><td>-7.24%</td><td>50.50</td><td>—</td><td>—</td><td><b>58.94%</b></td><td>-3.56</td></tr>
+<tr><td><b>2026 (P)</b></td><td>2,086.3</td><td>34.80%</td><td>40.57%</td><td>-5.77%</td><td><b>-6.11%</b></td><td>-4.59%</td><td>65.65</td><td>12.44%</td><td>306.4</td><td><b>60.81%</b></td><td>-2.11</td></tr>
+<tr><td><b>2027 (P)</b></td><td>2,227.0</td><td>33.26%</td><td>38.36%</td><td>-5.10%</td><td><b>-5.49%</b></td><td>-3.72%</td><td>73.44</td><td>11.19%</td><td>276.5</td><td><b>63.11%</b></td><td>-0.74</td></tr>
+<tr><td><b>2028 (P)</b></td><td>2,375.0</td><td>32.52%</td><td>37.35%</td><td>-4.83%</td><td><b>-5.24%</b></td><td>-3.54%</td><td>83.73</td><td>11.42%</td><td>266.5</td><td><b>64.77%</b></td><td>-0.47</td></tr>
+<tr><td><b>2029 (P)</b></td><td>2,517.5</td><td>32.28%</td><td>36.74%</td><td>-4.46%</td><td><b>-4.84%</b></td><td>-3.15%</td><td>92.01</td><td>11.30%</td><td>261.1</td><td><b>66.29%</b></td><td>+0.20</td></tr>
+<tr><td><b>2030 (P)</b></td><td>2,657.8</td><td>31.77%</td><td>35.92%</td><td>-4.16%</td><td><b>-4.52%</b></td><td>-2.93%</td><td>101.58</td><td>11.19%</td><td>256.6</td><td><b>67.49%</b></td><td>+0.73</td></tr>
+<tr><td><b>2031 (P)</b></td><td>2,792.3</td><td>31.39%</td><td>35.27%</td><td>-3.88%</td><td><b>-4.22%</b></td><td>-2.70%</td><td>110.13</td><td>11.54%</td><td>255.2</td><td><b>68.60%</b></td><td>+1.30</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="t-mc" class="tab-pane">
+        <div class="panel">
+          <div class="controls">
+            <label for="mcScenSelect"><span class="ro">Selectați scenariul pentru conurile stochastice Cholesky:</span><span class="en">Select scenario for Cholesky stochastic fan charts:</span></label>
+            <select id="mcScenSelect">
+              <option value="S0_Baseline">S0: Baseline (Politici Curente)</option>
+              <option value="S1_PBSNTM_Mixt_28">S1: Consolidare Mixtă PBSNTM (-2.8%)</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div><div id="fig_mc_debt"></div></div>
+            <div><div id="fig_mc_esa"></div></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel"><div id="fig_mc_gfn"></div></div>
+          <div class="panel"><div id="fig_mc_probs"></div></div>
+        </div>
+      </div>
+
+      <div id="t-bgc" class="tab-pane">
+        <div class="grid-2">
+          <div class="panel"><div id="fig_bgc_rev_exp"></div></div>
+          <div class="panel"><div id="fig_eu_funds"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel"><div id="fig_pbsntm_rules"></div></div>
+          <div class="panel"><div id="fig_nowcast_ytd"></div></div>
+        </div>
+      </div>
+
+      <div id="t-fin" class="tab-pane">
+        <div class="panel"><div id="fig_gfn_mix"></div></div>
+        <div class="grid-2">
+          <div class="panel"><div id="fig_snowball"></div></div>
+          <div class="panel"><div id="fig_rates_nexus"></div></div>
+        </div>
+      </div>
+
+      <div id="t-val" class="tab-pane">
+        <div class="grid-2">
+          <div class="panel"><div id="fig_tornado"></div></div>
+          <div class="panel"><div id="fig_insample"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3><span class="ro">Calibrare Econometrică HC1 &amp; Spread Endogen</span><span class="en">HC1 Econometric Calibration &amp; Endogenous Spreads</span></h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="ro">Ecuație / Linie</span><span class="en">Equation / Line</span></th>
+                    <th><span class="ro">Fereastră</span><span class="en">Window</span></th>
+                    <th>β / N</th><th>SE / RMSE</th><th>t-stat</th><th>R²</th><th><span class="ro">Model</span><span class="en">Adopted</span></th>
+                  </tr>
+                </thead>
+                <tbody><tr><td><b><span class="ro">Impozit pe venit</span><span class="en">Personal income tax</span></b></td><td><code>2010-2025</code></td><td><b>0.527</b></td><td>0.255</td><td>2.07</td><td>0.540</td><td><b>0.950</b></td></tr>
+<tr><td><b><span class="ro">Impozit pe profit (S1)</span><span class="en">Corporate income tax (S1)</span></b></td><td><code>2010-2025</code></td><td><b>1.365</b></td><td>0.555</td><td>2.46</td><td>0.472</td><td><b>1.250</b></td></tr>
+<tr><td><b><span class="ro">Accize (volum real)</span><span class="en">Excise duties (real vol.)</span></b></td><td><code>2010-2025</code></td><td><b>0.244</b></td><td>0.272</td><td>0.90</td><td>0.479</td><td><b>0.450</b></td></tr>
+<tr class="row-highlight"><td><b>Spread ASW 10Y EUR (bps)</b></td><td><code>2014Q2–2025Q4</code></td><td>N=43</td><td>RMSE 32.8</td><td>—</td><td><b>0.845</b></td><td><span class="pill-pass">Endogen</span></td></tr>
+<tr class="row-highlight"><td><b>Spread CDS 5Y USD (bps)</b></td><td><code>2012Q1–2025Q4</code></td><td>N=56</td><td>RMSE 25.2</td><td>—</td><td><b>0.882</b></td><td><span class="pill-pass">Endogen</span></td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <h3><span class="ro">Audit Contabil &amp; Suite Automate de Teste</span><span class="en">Accounting Audit &amp; Automated Test Suites</span></h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span class="ro">Verificare / Suită</span><span class="en">Check / Suite</span></th>
+                    <th><span class="ro">Valoare / Durată</span><span class="en">Value / Duration</span></th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody><tr><td><code>ISS_SUM_DIFF_MRON</code></td><td>0.00e+00 RON</td><td><span class="pill-pass">PASS</span></td></tr>
+<tr><td><code>DEBT_DECOMP_DIFF (Snowball)</code></td><td>1.55e-14 pp PIB</td><td><span class="pill-pass">PASS</span></td></tr>
+<tr><td><code>INTEREST_COUPLING_DIFF</code></td><td>1.37e-05 RON</td><td><span class="pill-pass">PASS</span></td></tr>
+<tr><td><code>test_deliverables_paper_and_ppt.py</code></td><td>rc=0 (0.08s)</td><td><span class="pill-pass">PASS</span></td></tr>
+<tr><td><code>test_monthly_refresh.py</code></td><td>rc=0 (0.38s)</td><td><span class="pill-pass">PASS</span></td></tr>
+<tr><td><code>test_phase1_accounting.py</code></td><td>rc=0 (0.34s)</td><td><span class="pill-pass">PASS</span></td></tr>
+<tr><td><code>test_phase1b_integration.py</code></td><td>rc=0 (0.31s)</td><td><span class="pill-pass">PASS</span></td></tr>
+<tr><td><code>test_phase2_calibration.py</code></td><td>rc=0 (0.33s)</td><td><span class="pill-pass">PASS</span></td></tr>
+<tr><td><code>test_phase3_bgc_core.py</code></td><td>rc=0 (0.44s)</td><td><span class="pill-pass">PASS</span></td></tr>
+<tr><td><code>test_phase4_integrated.py</code></td><td>rc=0 (2.66s)</td><td><span class="pill-pass">PASS</span></td></tr>
+<tr><td><code>test_phase5_scenarios_and_mc.py</code></td><td>rc=0 (6.28s)</td><td><span class="pill-pass">PASS</span></td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="simulator">
+      <h2 class="sec-title"><span class="ro">2. Simulator Interactiv de Politică Fiscală &amp; Șocuri Macro</span><span class="en">2. Interactive Fiscal Policy &amp; Macro Shock Simulator</span></h2>
+      <p class="sec-sub"><span class="ro">Ajustați pârghiile fiscale și șocurile macro pentru a simula în timp real traiectoria Datoriei EDP (2026–2031) și impactul asupra soldului ESA folosind exact răspunsurile endogene calculate de solverul în punct fix.</span><span class="en">Adjust fiscal levers and macro shocks to simulate EDP Debt paths (2026–2031) and ESA balance impacts in real time using exact endogenous fixed-point solver responses.</span></p>
+      <div class="sim-grid">
+        <div class="panel">
+          <h3><span class="ro">Pârghii &amp; Șocuri (2027–2031)</span><span class="en">Levers &amp; Shocks (2027–2031)</span></h3>
+          <div class="slider-group">
+            <div class="slider-head"><span><span class="ro">Creștere PIB real (Δ pp/an)</span><span class="en">Real GDP growth (Δ pp/yr)</span></span><span id="valGdp">+0.0 pp/an</span></div>
+            <input type="range" id="slGdp" min="-2.0" max="2.0" step="0.2" value="0.0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span><span class="ro">Cotă standard TVA (Δ pp)</span><span class="en">Standard VAT rate (Δ pp)</span></span><span id="valVat">+0.0 pp</span></div>
+            <input type="range" id="slVat" min="-2.0" max="3.0" step="0.5" value="0.0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span><span class="ro">Reducere Gap TVA 27–29 (pp/an)</span><span class="en">VAT Gap reduction 27–29 (pp/yr)</span></span><span id="valVatGap">+0.0 pp/an</span></div>
+            <input type="range" id="slVatGap" min="-1.0" max="1.5" step="0.1" value="0.0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span><span class="ro">Șoc Spread Suveran ASW (bps)</span><span class="en">Sovereign Spread ASW shock (bps)</span></span><span id="valSpread">+0 bps</span></div>
+            <input type="range" id="slSpread" min="-100" max="250" step="25" value="0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span><span class="ro">Șoc curs EUR/RON (%)</span><span class="en">EUR/RON FX shock (%)</span></span><span id="valFx">+0.0%</span></div>
+            <input type="range" id="slFx" min="-5.0" max="15.0" step="1.0" value="0.0" />
+          </div>
+          <div>
+            <button type="button" class="btn" id="btnBase"><span class="ro">Baseline</span><span class="en">Baseline</span></button>
+            <button type="button" class="btn green" id="btnConsS1"><span class="ro">Pachet Mixt S1</span><span class="en">Mixed Pack S1</span></button>
+            <button type="button" class="btn gold" id="btnStag"><span class="ro">Stagflație</span><span class="en">Stagflation</span></button>
+            <button type="button" class="btn red" id="btnJunk"><span class="ro">Downgrade Junk</span><span class="en">Junk Stress</span></button>
+          </div>
+          <hr class="sim-divider" />
+          <div class="sim-summary">
+            <div><b><span class="ro">Rezultat Simulat Orizont 2031:</span><span class="en">Simulated 2031 Outcome:</span></b></div>
+            <div><span class="ro">Sold ESA B.9 2031:</span><span class="en">2031 ESA Balance:</span> <b id="simEsa31">—</b></div>
+            <div><span class="ro">Datorie EDP 2031:</span><span class="en">2031 EDP Debt:</span> <b id="simDebt31">—</b></div>
+            <div><span class="ro">GFN 2031:</span><span class="en">2031 GFN:</span> <b id="simGfn31">—</b></div>
+            <div><span class="ro">Dobânzi 2031:</span><span class="en">2031 Interest:</span> <b id="simDob31">—</b></div>
+            <div><span class="ro">Δ Datorie vs. Baseline:</span><span class="en">Δ Debt vs. Baseline:</span> <b id="simDeltaDebt31">—</b></div>
+          </div>
+        </div>
+        <div class="panel"><div id="fig_sim_main"></div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="metodologie">
+      <h2 class="sec-title"><span class="ro">3. Metodologie, Arhitectură (8 Module) și Ecuații Cheie</span><span class="en">3. Methodology, Architecture (8 Modules) &amp; Key Equations</span></h2>
+      <p class="sec-sub"><span class="ro">Cadru integrat în punct fix cu amortizare (ω = 0.65 / 0.85, toleranță 10⁻³ mil. RON) aliniat cu Regulamentul (UE) 2024/1263 și metodologia FMI SRDSF.</span><span class="en">Damped fixed-point framework (ω = 0.65 / 0.85, tolerance 10⁻³ mil. RON) aligned with Regulation (EU) 2024/1263 and the IMF SRDSF.</span></p>
+      <div class="arch-grid">
+        <div class="arch-card">
+          <h4><span class="ro">M1–M4 — Nucleul BGC Cash &amp; Fonduri UE</span><span class="en">M1–M4 — Cash BGC Core &amp; EU Funds</span></h4>
+          <ul>
+            <li><span class="ro"><b>11 linii de venituri:</b> Elasticități HC1 (TVA 0.974, Contribuții 0.900, Profit 1.250), gap TVA și măsuri discreționare.</span><span class="en"><b>11 revenue lines:</b> HC1 elasticities (VAT 0.974, SSC 0.900, CIT 1.250), VAT gap, and discretionary measures.</span></li>
+            <li><span class="ro"><b>12 linii de cheltuieli:</b> Reguli personal, bunuri/servicii, pensii (<code>PBSNTM</code> vs. <code>L360/2023</code>), capital și dobânzi endogene.</span><span class="en"><b>12 expenditure lines:</b> Rules for wages, goods/services, pensions (<code>PBSNTM</code> vs. <code>L360/2023</code>), capex, and endogenous interest.</span></li>
+            <li><span class="ro"><b>Asimetria UE:</b> Granturi neutre pe deficit vs. împrumuturi PNRR/SAFE cu impact 1:1.</span><span class="en"><b>EU Asymmetry:</b> Deficit-neutral grants vs. 1:1 deficit-increasing PNRR/SAFE loans.</span></li>
+          </ul>
+        </div>
+        <div class="arch-card gold">
+          <h4><span class="ro">M5–M6 — Finanțare GFN, Spread &amp; Datorie EDP</span><span class="en">M5–M6 — GFN Financing, Spreads &amp; EDP Debt</span></h4>
+          <ul>
+            <li><span class="ro"><b>Alocare pe 5 canale:</b> Concesional UE/IFI, Retail (Tezaur/Fidelis), T-Bills, Titluri RON, Eurobonduri EUR/USD.</span><span class="en"><b>5-channel allocation:</b> Concessional EU/IFI, Retail, T-Bills, Domestic RON bonds, EUR/USD Eurobonds.</span></li>
+            <li><span class="ro"><b>Spread endogen:</b> Ecuații trimestriale <code>ASW 10Y EUR (R² = 0.845)</code> și <code>CDS 5Y (R² = 0.882)</code> + nexus bănci–suveran.</span><span class="en"><b>Endogenous spreads:</b> Quarterly <code>ASW 10Y EUR (R² = 0.845)</code> &amp; <code>CDS 5Y (R² = 0.882)</code> + bank–sovereign nexus.</span></li>
+            <li><span class="ro"><b>Dinamică Maastricht:</b> Sub-stocuri RON/EUR/USD cu reevaluare FX și descompunere Snowball exactă.</span><span class="en"><b>Maastricht dynamics:</b> RON/EUR/USD debt stocks with FX revaluation and exact Snowball identity.</span></li>
+          </ul>
+        </div>
+        <div class="arch-card green">
+          <h4><span class="ro">M7–M8 — Punte ESA, PBSNTM &amp; Monte Carlo</span><span class="en">M7–M8 — ESA Bridge, PBSNTM &amp; Monte Carlo</span></h4>
+          <ul>
+            <li><span class="ro"><b>Cash–ESA 2010:</b> Dobânzi accrual, livrări apărare SAFE, arierate și CAB (Mourre ε = 0.36).</span><span class="en"><b>Cash–ESA 2010:</b> Accrued interest, SAFE defense deliveries, payables, and CAB (Mourre ε = 0.36).</span></li>
+            <li><span class="ro"><b>Feedback macro:</b> Multiplicatori diferențiați (0.85/0.25 capex, 0.50/0.15 curent, −0.35/−0.10 taxe).</span><span class="en"><b>Macro feedback:</b> Differentiated multipliers (0.85/0.25 capex, 0.50/0.15 current, −0.35/−0.10 tax).</span></li>
+            <li><span class="ro"><b>Refresh lunar automat:</b> Date locale + Eurostat/ECB/BNR/MF live, 8/8 suite + site web.</span><span class="en"><b>Automated monthly refresh:</b> Local + live Eurostat/ECB/NBR/MoF, 8/8 suites + web portal.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><span class="ro">Ecuații Structurale Cheie</span><span class="en">Core Structural Equations</span></h3>
+        <div class="eq-card">
+          (1) VAT Cash: TVA<sub>t</sub> = TVA<sub>t−1</sub> &middot; (B<sub>t</sub><sup>C+I</sup> / B<sub>t−1</sub><sup>C+I</sup>)<sup>0.974</sup> &middot; (τ<sub>t</sub> / τ<sub>t−1</sub>) &middot; (1 − gap<sub>t</sub>) / (1 − gap<sub>t−1</sub>) + DRM<sub>t</sub><br/>
+          (2) Cash Balance Identity: SOLD<sub>t</sub> = VENITURI<sub>t</sub> − CHELTUIELI<sub>t</sub>, &nbsp; Δ<sub>UE</sub> = GRANT<sub>t</sub> − (EXP<sub>grant,t</sub> + EXP<sub>loan,t</sub>)<br/>
+          (3) Cash–ESA Bridge &amp; CAB: B9<sub>ESA,t</sub> = SOLD<sub>t</sub> + WEDGE<sub>accrual,SAFE,t</sub>, &nbsp; CAB<sub>t</sub> = b9<sub>ESA,t</sub> − 0.36 &middot; OG<sub>t</sub><br/>
+          (4) GFN Identity: GFN<sub>t</sub> = max(0, −SOLD<sub>t</sub>) + REDEMP<sub>old,t</sub> + REDEMP<sub>new,t</sub> + ΔBUF<sub>t</sub><br/>
+          (5) Endogenous ASW 10Y EUR: ASW<sub>t</sub> = −95.77 + 1.162&middot;CEE<sub>t</sub> + 2.958&middot;d<sub>t</sub> + 11.498&middot;|b9<sub>t</sub>| + 6.550&middot;CPI<sub>t</sub> &nbsp;(R² = 0.845)<br/>
+          (6) Maastricht Snowball: d<sub>t</sub> − d<sub>t−1</sub> = −pb<sub>t</sub> + [(r<sub>eff,t</sub> − g<sub>nom,t</sub>) / (1 + g<sub>nom,t</sub>)] &middot; d<sub>t−1</sub> + FX<sub>t</sub> + SFA<sub>t</sub><br/>
+          (7) Macro Feedback: Δg<sub>t</sub><sup>real</sup> = Σ<sub>j∈{cap,cur,tax}</sub> (μ<sub>j,0</sub>&middot;Δimp<sub>j,t</sub> + μ<sub>j,1</sub>&middot;Δimp<sub>j,t−1</sub>)<br/>
+          (8) Stochastic Cholesky AR(1): <b>u</b><sub>t</sub><sup>(i)</sup> = 0.30&middot;<b>u</b><sub>t−1</sub><sup>(i)</sup> + √(1 − 0.30²)&middot;(<b>L z</b><sub>t</sub><sup>(i)</sup> ⊙ <b>σ</b>) &nbsp;(N = 500)
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><span class="ro">Diagrame Statice de Referință (Research Paper)</span><span class="en">Static Reference Diagrams (Research Paper)</span></h3>
+        <div class="preview-grid">
+          <img class="preview-img" src="images/arch_diagram.png" alt="Arhitectura cuplată a modelului RO-BGC DSA" />
+          <img class="preview-img" src="images/mc_debt_fanchart.png" alt="Fan chart Monte Carlo datorie publică EDP" />
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="descarcari">
+      <h2 class="sec-title"><span class="ro">4. Research Paper, Prezentare, Rapoarte PDF &amp; Date Scenarii</span><span class="en">4. Research Paper, Presentation, PDF Reports &amp; Scenario Data</span></h2>
+      <p class="sec-sub"><span class="ro">Toate livrabilele finale și tabelele agregate ale modelului RO-BGC / DSA pot fi descărcate direct din acest portal static.</span><span class="en">All final deliverables and aggregated tables of the RO-BGC / DSA platform are available for direct download.</span></p>
+      <div class="dl-grid">
+        <div class="dl-card">
+          <div>
+            <h4><span class="ro">Research Paper Academic (PDF, 11 pag.)</span><span class="en">Academic Research Paper (PDF, 11 pp.)</span></h4>
+            <p><span class="ro">Review al literaturii, arhitectura pe 8 module, 16 ecuații formale, estimări HC1, validare și rezultate stochastice.</span><span class="en">Literature review, 8-module architecture, 16 formal equations, HC1 estimates, validation, and stochastic results.</span></p>
+          </div>
+          <a class="dl-link" href="downloads/Research_Paper_Romania_Fiscal_DSA_Model.pdf" target="_blank" rel="noopener"><span class="ro">Descarcă Research Paper (.pdf)</span><span class="en">Download Research Paper (.pdf)</span></a>
+        </div>
+        <div class="dl-card gold">
+          <div>
+            <h4><span class="ro">Prezentare PowerPoint (PPTX, 14 slide-uri)</span><span class="en">PowerPoint Deck (PPTX, 14 slides)</span></h4>
+            <p><span class="ro">Prezentare executivă 16:9 editabilă cu KPI-uri, diagrame vectoriale HiDPI, scenarii S0–S7 și fan chart-uri Monte Carlo.</span><span class="en">Editable 16:9 executive deck with KPIs, HiDPI vector charts, S0–S7 scenarios, and Monte Carlo fan charts.</span></p>
+          </div>
+          <a class="dl-link" href="downloads/Prezentare_Model_Buget_Romania_2024_2031.pptx" download><span class="ro">Descarcă Prezentare (.pptx)</span><span class="en">Download Presentation (.pptx)</span></a>
+        </div>
+        <div class="dl-card green">
+          <div>
+            <h4><span class="ro">Raport Final &amp; Buletin Lunar (PDF)</span><span class="en">Final Report &amp; Monthly Bulletin (PDF)</span></h4>
+            <p><span class="ro">Raportul complet al modelului 2024–2031 și cel mai recent buletin lunar cu revizuiri față de luna anterioară.</span><span class="en">Full 2024–2031 model report and the latest monthly bulletin with MoM revision diffs.</span></p>
+          </div>
+          <div>
+            <a class="dl-link" href="downloads/Raport_Final_Model_Buget_Romania_2024_2031.pdf" target="_blank" rel="noopener"><span class="ro">Descarcă Raport Final (.pdf)</span><span class="en">Download Final Report (.pdf)</span></a>
+            <div class="dl-sublinks">
+              <a href="downloads/Raport_Actualizare_Lunara_latest.pdf" target="_blank" rel="noopener">Buletin Lunar (.pdf)</a>
+              <a href="downloads/monthly_refresh_latest.md" download>Sinteză (.md)</a>
+            </div>
+          </div>
+        </div>
+        <div class="dl-card navy">
+          <div>
+            <h4><span class="ro">Date Scenarii &amp; Matrice Tornado (CSV)</span><span class="en">Scenario Data &amp; Tornado Matrix (CSV)</span></h4>
+            <p><span class="ro">Exporturi complete pentru cele 8 scenarii cuplate, traiectoria baseline și analiza de sensibilitate Tornado.</span><span class="en">Complete CSV exports for all 8 coupled scenarios, baseline path, and Tornado sensitivity matrix.</span></p>
+          </div>
+          <div>
+            <a class="dl-link" href="downloads/phase5_scenarios_summary.csv" download><span class="ro">Sumar Scenarii S0–S7 (.csv)</span><span class="en">Scenarios Summary S0–S7 (.csv)</span></a>
+            <div class="dl-sublinks">
+              <a href="downloads/phase5_scenarios_paths_2024_2031.csv" download>Traiectorii 2024–2031 (.csv)</a>
+              <a href="downloads/phase4_integrated_baseline_2024_2031.csv" download>Baseline (.csv)</a>
+              <a href="downloads/phase5_tornado_matrix.csv" download>Tornado (.csv)</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-spaced">
+        <div class="bib-header">
+          <h3><span class="ro">Citare Recomandată (BibTeX)</span><span class="en">Recommended Citation (BibTeX)</span></h3>
+          <button type="button" class="btn" id="btnCopyBib"><span class="ro">Copiază BibTeX</span><span class="en">Copy BibTeX</span></button>
+        </div>
+        <pre class="bib-box" id="bibText">@techreport{codirlasu2026robgc,
+  author      = {Codirlașu, Adrian},
+  title       = {Modelarea Integrată a Bugetului General Consolidat, a Finanțării Deficitului și a Sustenabilității Datoriei Publice în România (2024--2031)},
+  year        = {2026},
+  url         = {https://adicodirlasu.github.io/ro-budget-model/},
+  note        = {Coupled Cash--ESA 2010--GFN--DSA Fixed-Point &amp; Cholesky Monte Carlo Pipeline}
+}</pre>
+        <span id="copyStatus" class="copy-status"></span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <b><span class="ro">RO-BGC / DSA România</span><span class="en">RO-BGC / DSA Romania</span></b> &bull;
+    <span class="ro">Autor:</span><span class="en">Author:</span> Adrian Codirlașu (<a href="https://github.com/adicodirlasu" target="_blank" rel="noopener">@adicodirlasu</a>) &bull;
+    <span class="ro">Surse oficiale: MF, Eurostat, BNR, BCE, CNSP, INS, ASF</span><span class="en">Official Sources: MoF, Eurostat, NBR, ECB, CNSP, INS, ASF</span> &bull;
+    <a href="https://github.com/adicodirlasu/ro-budget-model" target="_blank" rel="noopener"><span class="ro">Repository GitHub</span><span class="en">GitHub Repository</span></a> &bull;
+    <span class="ro">Actualizat automat lunar</span><span class="en">Automatically refreshed monthly</span> (2026-12-13 16:45)
+  </footer>
+</body>
+</html>

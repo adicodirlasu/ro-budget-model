@@ -1,0 +1,203 @@
+# Phase 4 Configuration: Deficit Financing (Mod 5), EDP Debt/DSA & Spreads (Mod 6),
+# Cash-ESA Bridge & PBSNTM Net Expenditure Rule (Mod 7), and Macro-Fiscal Multipliers
+# Sources:
+#   - EDP historical anchors: data/processed/edp_annual_deficit_debt.csv, master_annual_panel_2006_2025.csv
+#   - MF Debt Service Runoff (Aug 2026): data/processed/debt_service_latest_snapshot.csv
+#   - Retail capacity & Nexus: data/processed/financing_retail_annual_mron.csv, sovereign_bank_nexus_quarterly.csv, pillar2_asf_annual.csv
+#   - Market curves & spreads: data/processed/spread_benchmarks_monthly.csv (up to 2026-11/12)
+#   - Calibrated equations: config/calibrated_parameters.yaml
+
+metadata:
+  base_year: 2025
+  horizon_years: [2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031]
+  currency: "million RON"
+
+initial_debt_and_buffer:
+  # Exact realized 2025 EDP General Government Gross Debt (EDP_GD_MRON = 1,137,587.2 mRON, 58.94% GDP)
+  debt_2025_mron: 1137587.2
+  # Approximate end-2025 currency mix consistent with MF debt service & BNR/Eurostat breakdown
+  currency_shares_2025:
+    RON: 0.48
+    EUR: 0.42
+    USD: 0.10
+  # Treasury FX/cash buffer (anchor: ~7.1 mld EUR end-2023 ~35-36 mld RON; 2026 plan includes ~2.0 mld EUR drawdown)
+  treasury_buffer_2025_mron: 36000.0
+  # Annual net buffer change (+ = build-up increases GFN; - = drawdown reduces GFN)
+  # 2026 reflects ~2.0 mld EUR drawdown (~10,440 mRON); 2027+ partial replenishment / target >= 2.0 months of GFN
+  buffer_change_baseline_mron:
+    2026: -10440.0
+    2027: 2000.0
+    2028: 2000.0
+    2029: 1500.0
+    2030: 1500.0
+    2031: 1500.0
+  buffer_target_months_gfn: 2.0
+
+mf_existing_debt_service_snapshot:
+  # Exact Aug 2026 MF snapshot (data/processed/debt_service_latest_snapshot.csv, issuance_market)
+  # FX used inside the MF external debt projection: [5.18, 5.24, 5.30, 5.36, 5.36, 5.36]
+  snapshot_eur_ron:
+    2026: 5.18
+    2027: 5.24
+    2028: 5.30
+    2029: 5.36
+    2030: 5.36
+    2031: 5.36
+  principal_internal_mron:
+    2026: 131160.13
+    2027: 100843.65
+    2028: 83203.76
+    2029: 74498.29
+    2030: 54957.81
+    2031: 52533.79
+  principal_external_mron:
+    2026: 18233.28
+    2027: 22927.94
+    2028: 43621.02
+    2029: 51756.62
+    2030: 55715.73
+    2031: 48472.28
+  interest_internal_mron:
+    2026: 37006.64
+    2027: 33414.67
+    2028: 27594.55
+    2029: 22397.76
+    2030: 18370.38
+    2031: 14921.34
+  interest_external_mron:
+    2026: 25780.43
+    2027: 26577.13
+    2028: 27627.01
+    2029: 26338.24
+    2030: 25403.82
+    2031: 23624.71
+  # Snapshot as-of date Aug 2026 => ~33.3% (4/12 months) of 2026 GFN occurs post-Aug 2026 and creates net incremental 2026+ stock
+  aug2026_post_snapshot_share_2026: 0.34
+
+financing_instruments:
+  # 5 core funding channels covering 100% of GFN
+  maturities_years:
+    CONCESSIONAL_EU_LOANS: 15
+    RETAIL_TEZAUR_FIDELIS: 3
+    DOMESTIC_RON_TBILLS: 1
+    DOMESTIC_RON_BONDS: 5
+    EUROBONDS_EUR: 9
+    EUROBONDS_USD: 9
+  # Retail capacity (2024: 32.7 mld, 2025: 47.2 mld, 2026: 36.2 mld YTD)
+  retail_baseline_mron:
+    2026: 38000.0
+    2027: 40000.0
+    2028: 41000.0
+    2029: 42000.0
+    2030: 42000.0
+    2031: 42000.0
+  retail_hard_cap_mron: 48000.0
+  # Split of remaining market financing (GFN - Concessional EU Loans - Retail)
+  market_residual_shares:
+    DOMESTIC_RON_TBILLS: 0.14   # Short-term 6M-12M bills rolled every year (1Y cohort)
+    DOMESTIC_RON_BONDS: 0.50    # Benchmark RON government bonds (banks + Pillar II + non-residents)
+    EUROBONDS_EUR: 0.288        # 80% of 36% Eurobond share
+    EUROBONDS_USD: 0.072        # 20% of 36% Eurobond share
+  # Concessional loan pricing: EUR IRS 10Y + low supranational spread (SURE/PNRR/SAFE)
+  concessional_spread_over_irs_bps: 35.0
+  retail_spread_over_ron_curve_bps: 15.0
+  # Intra-year accrual weight for new debt issued during year t (average mid-year issuance => ~0.45 for bonds, ~0.40 for T-bills)
+  intrayear_coupon_weight: 0.45
+
+market_benchmarks:
+  # Anchored to spread_benchmarks_monthly.csv (2026-11: EUR_IRS_10Y=3.37%, USD_SOFR_10Y=4.57%, PEER_CEE_CDS_5Y=62.1 bps)
+  eur_irs_10y_pct:
+    2026: 3.35
+    2027: 3.15
+    2028: 3.00
+    2029: 2.95
+    2030: 2.95
+    2031: 2.95
+  usd_sofr_10y_pct:
+    2026: 4.55
+    2027: 4.25
+    2028: 4.00
+    2029: 3.90
+    2030: 3.85
+    2031: 3.85
+  peer_cee_cds_5y_bps:
+    2026: 62.0
+    2027: 58.0
+    2028: 55.0
+    2029: 52.0
+    2030: 50.0
+    2031: 50.0
+  # Alignment offset (+25 bps) so Phase 2 ASW equation hits Nov 2026 market spread (~300 bps) identically
+  asw_10y_intercept_align_bps: 25.0
+  cds_5y_intercept_align_bps: 12.0
+  # RON vs EUR 10Y yield curve relationships (anchored on 2026-10/11 ~50-65 bps base differential + CPI term premium)
+  ron_eur_base_diff_bps: 45.0
+  ron_cpi_differential_slope_bps_per_pp: 12.0
+  ron_tbill_discount_vs_10y_bps: 95.0   # 2026: ROBOR/1Y ~6.15% vs RON 10Y ~7.10%
+  usd_sofr_spread_multiplier: 0.85
+
+sovereign_bank_nexus_and_pillar2:
+  # Anchored on 2026-Q3 (data/processed/sovereign_bank_nexus_quarterly.csv) & Oct 2026 ASF
+  bank_assets_2025_mron: 1000000.0
+  bank_assets_2026_q3_mron: 1045319.6
+  banks_ex_p2_gg_holdings_2026_q3_mron: 289560.8
+  banks_ex_p2_warning_pct: 28.5
+  # Share of net domestic RON market issuance absorbed by local commercial banks vs Pillar II vs foreign/non-bank
+  domestic_absorption_weights:
+    pillar2_share_of_transfers_in_gov_bonds: 0.6364  # ASF Oct 2026 exact share
+    pillar2_transfers_base_2025_mron: 22320.3
+    banks_residual_domestic_bond_share: 0.55         # Commercial banks absorb ~55% of net RON bonds ex-retail ex-P2
+
+cash_esa_bridge:
+  # Baseline accrual & timing parameters (calibrated to cash_esa_bridge_edp.csv & calibrated_parameters.yaml -0.35% GDP)
+  # 2024-2025 exact realized ESA values from edp_annual_deficit_debt.csv
+  historical_exact:
+    2024:
+      ESA_B9_MRON: -161733.7
+      ESA_D41_MRON: 42555.7
+      EDP_GD_MRON: 964807.9
+    2025:
+      ESA_B9_MRON: -149730.5
+      ESA_D41_MRON: 54293.4
+      EDP_GD_MRON: 1137587.2
+  # Forward accrual adjustment rule: ESA_D41 = DOBANZI_CASH + accrued_coupon_spread_mron
+  accrued_interest_wedge_pct_debt: 0.0022   # ~2,500-3,500 mRON/yr higher accrued D.41 vs cash Dobanzi (consistent with 2024-2025 +3.8..+6.3 mld & EC 2026-2027)
+  # EU & SAFE timing adjustment (advances vs deliveries on military equipment/SAFE)
+  safe_delivery_timing_lag_factor: -0.10    # Small accrual/delivery recognition drag while SAFE ramps up
+  baseline_payables_other_pct_gdp: -0.18    # Structural payables/other central/local gov ESA wedge (~-0.35% total cash-ESA incl interest accrual)
+  # PBSNTM baseline DRM (discretionary revenue measures incremental vs previous year, mld RON -> mRON)
+  # Observed EC Nov 2026: 2025 = 19.9 mld, 2026 = 29.3 mld (full-year effect of L141/2025 + L239/2025), 2027 = 1.7 mld
+  drm_baseline_incremental_mron:
+    2025: 19900.0
+    2026: 29300.0
+    2027: 1700.0
+    2028: 0.0
+    2029: 0.0
+    2030: 0.0
+    2031: 0.0
+  # Control account breach thresholds (Regulation EU 2024/1263)
+  control_account_annual_threshold_pct_gdp: 0.30
+  control_account_cumulative_threshold_pct_gdp: 0.60
+
+macro_fiscal_multipliers:
+  # Open-economy Keynesian multipliers applied strictly to fiscal deviations vs unshocked Baseline
+  # (t = contemporaneous year, t+1 = 1-year carryover decay)
+  capex_and_eu_exp:
+    t: 0.85
+    t_plus_1: 0.25
+  current_expenditure:
+    t: 0.50
+    t_plus_1: 0.15
+  discretionary_tax_rev:
+    # Negative sign: +1 pp tax revenue reduces GDP by -0.35 pp at t and -0.10 pp at t+1
+    t: -0.35
+    t_plus_1: -0.10
+  okun_unemployment_slope: -0.30
+  phillips_cpi_slope_from_gap: 0.20
+
+dsa_thresholds:
+  debt_warning_pct_gdp: 60.0
+  debt_high_risk_pct_gdp: 70.0
+  gfn_high_risk_pct_gdp: 15.0
+  nexus_warning_pct_bank_assets: 28.5
+  eurobond_supply_warning_eur_bln: 14.0

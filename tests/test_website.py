@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Automated integrity & static security tests for the RO-BGC / DSA GitHub Pages site."""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.insert(0, str(PROJECT_DIR))
+
+from scripts.build_website import build_website
+
+
+class TestWebsite(unittest.TestCase):
+    def _assert_site_valid(self, docs_dir: Path) -> None:
+        index_path = docs_dir / "index.html"
+        self.assertTrue(index_path.exists() and index_path.stat().st_size > 15_000)
+        self.assertTrue((docs_dir / ".nojekyll").exists())
+
+        for rel in ("assets/style.css", "assets/app.js", "assets/charts_data.js", "assets/plotly.min.js"):
+            p = docs_dir / rel
+            self.assertTrue(p.exists() and p.stat().st_size > 0, f"Missing asset: {rel}")
+
+        html_text = index_path.read_text(encoding="utf-8")
+        # Strict CSP & zero inline scripts
+        self.assertIn("Content-Security-Policy", html_text)
+        self.assertIn("script-src 'self'", html_text)
+        scripts = re.findall(r"<script\b([^>]*)>(.*?)</script>", html_text, flags=re.DOTALL | re.IGNORECASE)
+        self.assertGreaterEqual(len(scripts), 3)
+        for attrs, body in scripts:
+            self.assertIn("src=", attrs, f"Inline script detected: {attrs}")
+            self.assertEqual(body.strip(), "", f"Unexpected script body: {body[:80]}")
+
+        # No NaN or undefined literals in rendered HTML
+        self.assertIsNone(re.search(r"\bNaN\b", html_text))
+        self.assertIsNone(re.search(r"\bundefined\b", html_text))
+
+        # Every local download and image link must exist and be non-empty
+        dl_links = re.findall(r'href="(downloads/[^"]+)"', html_text)
+        self.assertGreaterEqual(len(dl_links), 6)
+        for rel in dl_links:
+            target = docs_dir / rel
+            self.assertTrue(target.exists() and target.stat().st_size > 0, f"Broken download link: {rel}")
+
+        img_links = re.findall(r'src="(images/[^"]+)"', html_text)
+        self.assertGreaterEqual(len(img_links), 2)
+        for rel in img_links:
+            target = docs_dir / rel
+            self.assertTrue(target.exists() and target.stat().st_size > 0, f"Missing image: {rel}")
+
+        # Static XSS & unsafe JS sink audit on app.js
+        app_js = (docs_dir / "assets" / "app.js").read_text(encoding="utf-8")
+        for forbidden in (
+            "innerHTML",
+            "outerHTML",
+            "document.write",
+            "insertAdjacentHTML",
+            "eval(",
+            "alert(",
+            "confirm(",
+            "prompt(",
+        ):
+            self.assertNotIn(forbidden, app_js, f"Forbidden JS construct in app.js: {forbidden}")
+
+        # Validate charts_data.js JSON payloads
+        raw_js = (docs_dir / "assets" / "charts_data.js").read_text(encoding="utf-8")
+        m = re.search(r"const CHARTS_BY_LANG = (\{.*\});\s*const SIM_DATA = (\{.*\});", raw_js, flags=re.DOTALL)
+        self.assertIsNotNone(m, "Invalid charts_data.js format")
+        charts = json.loads(m.group(1))
+        sim_data = json.loads(m.group(2))
+
+        expected_static = {
+            "fig_scen_esa",
+            "fig_scen_debt",
+            "fig_scen_int_gfn",
+            "fig_mc_probs",
+            "fig_bgc_rev_exp",
+            "fig_eu_funds",
+            "fig_pbsntm_rules",
+            "fig_nowcast_ytd",
+            "fig_gfn_mix",
+            "fig_snowball",
+            "fig_rates_nexus",
+            "fig_tornado",
+            "fig_insample",
+        }
+        for lang in ("ro", "en"):
+            self.assertIn(lang, charts)
+            pack = charts[lang]
+            self.assertEqual(set(pack["static"].keys()), expected_static)
+            self.assertEqual(set(pack["mc"].keys()), {"S0_Baseline", "S1_PBSNTM_Mixt_28"})
+            for sc in ("S0_Baseline", "S1_PBSNTM_Mixt_28"):
+                self.assertEqual(set(pack["mc"][sc].keys()), {"debt", "esa", "gfn"})
+
+        # Check real JSON booleans preserved for Plotly
+        fan_fig = charts["ro"]["mc"]["S0_Baseline"]["debt"]
+        self.assertTrue(all(a.get("showarrow") is False for a in fan_fig["layout"]["annotations"]))
+        self.assertTrue(any(tr.get("showlegend") is False for tr in fan_fig["data"]))
+
+        # Validate simulator impulse vectors (2026-2031, finite numbers)
+        years = sim_data["years"]
+        self.assertEqual(years, [2026, 2027, 2028, 2029, 2030, 2031])
+        for key in ("baseline_debt", "baseline_esa", "baseline_gfn", "baseline_dobanzi", "mc_debt_p10", "mc_debt_p90"):
+            arr = sim_data[key]
+            self.assertEqual(len(arr), 6)
+            self.assertTrue(all(isinstance(v, (int, float)) and math.isfinite(v) for v in arr), f"Non-finite in {key}")
+
+        for lever in ("gdp", "vat", "vat_gap", "spread", "fx"):
+            self.assertIn(lever, sim_data["impulses"])
+            for metric in ("debt", "esa", "gfn", "dobanzi"):
+                arr = sim_data["impulses"][lever][metric]
+                self.assertEqual(len(arr), 6)
+                self.assertTrue(all(isinstance(v, (int, float)) and math.isfinite(v) for v in arr))
+
+        # Key verified figures visible in HTML
+        for metric in ("68.60%", "64.66%", "-2.80%", "0.845"):
+            self.assertIn(metric, html_text, f"Missing verified metric {metric} in index.html")
+
+    def test_project_docs_and_fresh_build(self) -> None:
+        docs_dir = PROJECT_DIR / "docs"
+        if (docs_dir / "index.html").exists():
+            self._assert_site_valid(docs_dir)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_docs = Path(tmp) / "docs"
+            build_website(docs_dir=tmp_docs)
+            self._assert_site_valid(tmp_docs)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

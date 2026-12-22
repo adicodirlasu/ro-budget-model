@@ -1,0 +1,143 @@
+# Baseline Expenditure Rules & Structural Drivers (2024-2031)
+# Sources:
+#   - 2024-2025 observed cash execution: data/processed/bgc_annual_cash.csv & bgc_details_eu_and_extra.csv
+#   - 2026 calibration anchor: 10M actuals (bgc_cumulat_cash.csv, nowcast_2026_from_10m.csv) & public_sector_posts_monthly.csv
+#   - Pensions: Law 360/2023 + Law 141/2025 (VPR freeze in 2025-2026), CNPP statagric monthly (~62.8% of ASISTENTA_SOCIALA + special/military ~5.2% => ~68% pensions)
+#   - Demographics: INS cohort projection 2022-2045 (demographics_cohorts_2022_2045.csv)
+#   - Interest: Provisional Phase 3 exogenous path reconciled to 2026 10M nowcast + MF debt service snapshot + rising stock roll-over; replaced endogenously by Module 5/6 in Phase 4.
+
+metadata:
+  base_year: 2025
+  pension_mode_default: "capped_pbsntm"  # choices: "capped_pbsntm" | "statutory_l360"
+  pension_share_of_social_base: 0.68    # CNPP + special pensions ~68% of BGC Asistenta Sociala; 32% other social benefits
+
+personal:
+  # Headcount growth derived from MF budget posts (~1,294k avg in 2025 -> ~1,266k in 2026, -2.1%) and PBSNTM attrition
+  # Wage per employee growth incorporates 2025-2026 bonus caps/freeze and medium-term PBSNTM 8.3% GDP target convergence
+  public_employment_growth_pct:
+    2025: 0.05   # Observed post-count stabilization around ~1,294k
+    2026: -2.10  # Observed YTD public_sector_posts_monthly (avg Jan-Sep 2026 ~1,268k vs ~1,294k)
+    2027: -0.30
+    2028: -0.20
+    2029: 0.00
+    2030: 0.00
+    2031: 0.00
+  public_wage_growth_pct:
+    2025: 1.85   # Implied 2025 observed growth: +1.90% total PERSONAL (2024: 164,595.4 -> 2025: 167,715.9)
+    2026: 0.35   # Bonus caps & nominal salary freeze under fiscal package => ~-1.76% nominal PERSONAL (vs -1.77% 10M nowcast)
+    2027: 4.50   # Modest wage indexation post-freeze while staying within PBSNTM 8.3% GDP cap (~7.6-7.7% GDP)
+    2028: 4.80
+    2029: 4.80
+    2030: 4.50
+    2031: 4.30
+
+bunuri_servicii:
+  # Driven by CPI inflation + real volume / efficiency adjustment factor
+  real_volume_growth_pct:
+    2025: 0.14   # Exact 2025 fit: (1+0.073)*(1+0.0014)-1 = +7.45% (93,658.8 -> 100,634.4)
+    2026: 0.50   # Tight containment on real G&S (+8.94% nominal under high 8.4% CPI => ~109.6 mld vs 109.6 mld 10M nowcast)
+    2027: 0.50   # Gradual stabilization of G&S ratio around ~5.0% of GDP
+    2028: 1.00
+    2029: 1.00
+    2030: 1.00
+    2031: 1.00
+
+asistenta_sociala:
+  pension_mode: "capped_pbsntm"
+  # Statutory L360/2023 indexation benchmark (using t-2 CPI avg + 50% real gross wage growth from t-2):
+  # Note: VPR=81 RON was frozen in Jan 2025 and Jan 2026 via OUG 156/2024 & L141/2025.
+  # Under PBSNTM baseline ("capped_pbsntm"), 2027+ indexes in line with CPI + modest convergence;
+  # Under "statutory_l360" toggle, full statutory formula activates from 2027:
+  #   2027 stat = CPI_2025(7.3%) + 0.5 * real_wage_2025(-1.1% clipped >= 0 -> 0.0%) = 7.3%
+  vpr_growth_pct:
+    capped_pbsntm:
+      2025: 0.0    # Full-year carry-over from Sep 2024 recalculation captured in demographic/base carryover; VPR frozen at 81 RON
+      2026: 0.0    # VPR frozen at 81 RON
+      2027: 4.6    # Partial indexation aligned to 2027 CPI_avg (4.6%) under PBSNTM commitment
+      2028: 4.0    # CPI (3.3%) + 0.7 pp partial catch-up
+      2029: 4.0    # CPI (3.0%) + 1.0 pp
+      2030: 3.8    # CPI (2.7%) + 1.1 pp
+      2031: 3.5    # CPI (2.5%) + 1.0 pp
+    statutory_l360:
+      2025: 0.0
+      2026: 0.0
+      2027: 7.3    # L360 formula: 100% CPI_avg(t-2=2025: 7.3%) + 50% max(0, real_wage_2025: -1.1%)
+      2028: 8.4    # 100% CPI_avg(2026: 8.4%) + 50% max(0, real_wage_2026: -3.3%)
+      2029: 4.8    # 100% CPI_avg(2027: 4.6%) + 50% * 0.4% = 4.8%
+      2030: 4.2    # 100% CPI_avg(2028: 3.3%) + 50% * 1.8% = 4.2%
+      2031: 4.0    # 100% CPI_avg(2029: 3.0%) + 50% * 2.0% = 4.0%
+  # Recalculation full-year effect in 2025 over Jan-Aug 2024 pre-recalculation base (+12.03% realized BGC ASISTENTA_SOCIALA)
+  # and 2026 slight contraction from benefit eligibility tightening & CASS/retirements
+  pension_base_carryover_or_drift_pct:
+    2025: 13.95  # Full-year Sept 2024 recalculation base effect on 2025 cash pension payouts
+    2026: -0.90  # Mild natural attrition/re-composition under VPR=81 freeze (aligned with -0.75% 10M nowcast)
+    2027: 0.25
+    2028: 0.25
+    2029: 0.25
+    2030: 0.25
+    2031: 0.25
+  other_social_real_growth_pct:
+    2025: 0.65   # Real growth of non-pension social benefits in 2025
+    2026: -7.50  # Tightening of medical leave / energy vouchers & non-pension allowances under 8.4% CPI
+    2027: 0.00
+    2028: 0.50
+    2029: 0.50
+    2030: 0.50
+    2031: 0.50
+
+subventii:
+  # Energy price cap schemes wound down in 2024->2025 (17,096 -> 12,554 mRON); baseline settles near 12.8-15.5 mld RON
+  annual_growth_pct:
+    2025: -26.57 # Exact 2025 observed change (17,096.0 -> 12,553.9 mRON)
+    2026: 1.76   # Aligned to 2026 10M seasonal nowcast (12,775 mRON)
+    2027: 4.00
+    2028: 4.00
+    2029: 4.00
+    2030: 4.00
+    2031: 4.00
+
+capital:
+  # National-budget capital expenditure (BGC line "Cheltuieli de capital", ex-EU FEN/PNRR lines)
+  # Baseline steps up modestly in 2027-2031 to partially offset post-PNRR cliff and maintain ~4.9-5.3% GDP total public capex
+  nominal_growth_pct:
+    2025: 2.93   # Observed 2025 growth (65,194.0 -> 67,104.6 mRON)
+    2026: -9.84  # Observed shift toward EU/SAFE funding in 2026 (aligned to 60,500 mRON 10M nowcast)
+    2027: 8.00
+    2028: 7.50
+    2029: 6.50
+    2030: 6.00
+    2031: 5.50
+
+other_expenditures:
+  # Alte transferuri (2024: 35,197.6; 2025: 36,611.5) and Alte cheltuieli net (2024: 21,116.1; 2025: 18,742.5)
+  alte_transferuri_growth_pct:
+    2025: 4.02   # Observed 2025 (35,197.6 -> 36,611.5 mRON)
+    2026: -5.00  # Restraint observed in 10M 2026 (26,988 vs prior pace)
+    2027: 4.50
+    2028: 4.50
+    2029: 4.50
+    2030: 4.50
+    2031: 4.50
+  alte_cheltuieli_net_growth_pct:
+    2025: -11.24 # Observed 2025 (21,116.1 -> 18,742.5 mRON)
+    2026: -8.00  # 10M 2026 running ~11.2 mld
+    2027: 4.50
+    2028: 4.50
+    2029: 4.50
+    2030: 4.50
+    2031: 4.50
+
+interest_provisional_phase3:
+  # Exogenous provisional interest path for Phase 3 prior to Phase 4 endogenous Debt+Financing coupling:
+  #   - 2024-2025: observed BGC cash Dobanzi (36,278.3 and 50,498.2 mRON)
+  #   - 2026: 65,837.1 mRON (10M 2026 seasonal nowcast; 10M YTD actual already 59,085.9; MF existing debt 62,787 + short-term/new issuance)
+  #   - 2027-2031: Provisional path incorporating rollover at elevated yields & ongoing net borrowing; replaced in Phase 4.
+  provisional_mron:
+    2024: 36278.27
+    2025: 50498.24
+    2026: 65837.13
+    2027: 72500.00
+    2028: 79000.00
+    2029: 84500.00
+    2030: 89000.00
+    2031: 93000.00

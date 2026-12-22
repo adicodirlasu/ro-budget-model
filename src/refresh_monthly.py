@@ -208,6 +208,26 @@ def run_monthly_refresh(
     if not res_final_bul["ok"]:
         status["overall_ok"] = False
 
+    # Step 6c: Final static website rebuild so docs/ reflects latest monthly PDF & 9/9 test audit table
+    res_final_web = _run_cmd(
+        [py, "scripts/build_website.py"],
+        "Build Static Website Final (docs/)",
+        log_lines,
+    )
+    status["steps"]["build_website_final"] = res_final_web
+    if not res_final_web["ok"]:
+        status["overall_ok"] = False
+    elif not skip_tests:
+        res_web_test = _run_cmd(
+            [py, str(PROJECT_DIR / "tests" / "test_website.py")],
+            "Test test_website.py (final)",
+            log_lines,
+            extra_env={"INSIDE_REFRESH_MONTHLY": "1"},
+        )
+        status["tests"]["test_website.py"] = res_web_test
+        if not res_web_test["ok"]:
+            status["overall_ok"] = False
+
     STATUS_JSON.write_text(json.dumps(status, indent=2, ensure_ascii=False), encoding="utf-8")
     RUN_LOG.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
 

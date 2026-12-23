@@ -2,7 +2,7 @@
   "entries": [
     {
       "month_key": "2026-12",
-      "run_date": "2026-12-13 16:45",
+      "run_date": "2026-12-23 23:46",
       "latest_bgc_month": "2026-10",
       "latest_esa_quarter": "2026-Q2",
       "online_timestamp_utc": "2026-12-13T14:42:17Z",
@@ -243,6 +243,17 @@
           "returncode": 0,
           "duration_sec": 6.28
         }
+      },
+      "fiscal_news_summary": {
+        "since_date": "2026-12-13",
+        "until_date": "2026-12-23",
+        "total_items": 14,
+        "signal_counts": {
+          "consolidare": 4,
+          "relaxare_presiune": 2,
+          "neutru_monitorizare": 8
+        },
+        "net_stance_ro": "Tendință de consolidare / disciplină fiscală"
       }
     }
   ]

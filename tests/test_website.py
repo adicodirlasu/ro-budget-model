@@ -185,6 +185,13 @@ class TestWebsite(unittest.TestCase):
             self.assertIn("2031", bobj["years"])
             self.assertTrue(math.isfinite(bobj["years"]["2031"]["EDP_DEBT_MRON"]), f"Non-finite benchmark {bid}")
 
+        # Verify fiscal news radar panel & safe https:// external links when news data exists
+        if (PROJECT_DIR / "outputs" / "monthly_updates" / "fiscal_news_latest.json").exists():
+            self.assertIn('id="radar-stiri-fiscale"', fc_html)
+            self.assertIn("forecast_buget.html#radar-stiri-fiscale", html_text)
+            for ext_href in re.findall(r'href="(?!downloads/|assets/|index\.html|forecast_buget\.html|#)([^"]+)"', fc_html):
+                self.assertTrue(ext_href.startswith("https://"), f"Unsafe external href in forecast_buget.html: {ext_href}")
+
     def test_project_docs_and_fresh_build(self) -> None:
         docs_dir = PROJECT_DIR / "docs"
         if (docs_dir / "index.html").exists():

@@ -1,0 +1,22 @@
+{
+  "month_key": "2026-12",
+  "generated_at_utc": "2026-12-23T21:40:00Z",
+  "window_label_ro": "13–23 dec. 2026 (față de ultima rulare din 2026-12-13)",
+  "window_label_en": "Dec 13–23, 2026 (since previous run on 2026-12-13)",
+  "overall_signal_ro": "Mixt spre consolidare prudentă: țintă oficială de deficit cash 5,3% PIB în 2027 și înghețare salarii bugetare, dar cu presiune suplimentară din indexarea pensiilor (+7,3% VPR) și majorarea salariului minim la 4.600 RON din iulie 2027.",
+  "overall_signal_en": "Mixed toward cautious consolidation: 5.3% GDP official 2027 cash deficit target and public wage freeze, offset by pension indexation pressure (+7.3% VPR) and minimum wage increase to 4,600 RON from July 2027.",
+  "executive_takeaways_ro": [
+    "Buget 2027 & OUG nr. 54/2026 („ordonanța trenuleț”): ținta oficială de deficit cash coboară spre 5,3% din PIB în 2027 (de la ~6,2% estimat pentru 2026), cu cheltuieli de dobânzi estimate la 69,5 mld. RON.",
+    "Pensii publice (presiune cheltuieli sociale): VPR crește cu +7,3% de la 81 la 87 RON la 1 ianuarie 2027 (formula Legea 360/2023 vs. ipoteza plafonată 4,6% din baseline PBSNTM); din 2028 pragul neimpozabil/CASS urcă la 3.500 RON. Testabil în simulator prin opțiunea „Integral Legea 360/2023”.",
+    "Salariul minim brut pe economie: majorare programată la 4.600 RON (+6,36% față de 4.325 RON) de la 1 iulie 2027, iar suma neimpozabilă scade de la 200 RON (S1 2027) la 100 RON (S2 2027). Testabil cu sliderul „Salariul minim brut +6%..+7%”.",
+    "Salarii & angajări sector public (consolidare): înghețarea salariilor de bază și sporurilor în 2027 la nivelul dec. 2026 și limitarea angajărilor la stat (echivalent în simulator cu Δ Salarii publice ≈ −4,5 pp în 2027).",
+    "Taxe corporative & locale: eliminarea IMCA din 2027 (deja reflectată în baseline-ul modelului), prelungirea suprataxelor din sectorul bancar și energie/petrol până la finalul lui 2028 și suspendarea indexării automate cu inflația a impozitelor locale în 2027."
+  ],
+  "executive_takeaways_en": [
+    "2027 Budget & Emergency Ordinance 54/2026: official cash deficit target reduced to 5.3% of GDP in 2027 (from ~6.2% officially estimated for 2026), with interest outlays estimated at 69.5 bn RON.",
+    "Public pensions (spending pressure): VPR rises +7.3% from 81 to 87 RON on Jan 1, 2027 (statutory Law 360/2023 formula vs. 4.6% PBSNTM capped baseline), plus 3,500 RON tax/CASS-free threshold from 2028. Test via 'Law 360/2023' selector.",
+    "Statutory minimum gross wage: scheduled increase to 4,600 RON (+6.36% vs. 4,325 RON) on July 1, 2027, with tax-free allowance cut from 200 RON (H1 2027) to 100 RON (H2 2027). Test with 'Minimum Wage +6%..+7%'.",
+    "Public sector payroll (consolidation): base wages and bonuses frozen in 2027 at Dec 2026 levels with hiring restrictions (comparable to Δ Public Wages ≈ −4.5 pp in 2027).",
+    "Corporate & local taxes: IMCA repealed from 2027 (already in model baseline), banking/energy turnover surtaxes extended through end-2028, and automatic CPI indexation of local property taxes suspended for 2027."
+  ]
+}

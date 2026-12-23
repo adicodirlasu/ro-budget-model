@@ -16,8 +16,10 @@ import html as html_lib
 import io
 import itertools
 import json
+import os
 from pathlib import Path
 import re
+import ssl
 import sys
 from typing import Any
 from urllib.parse import urljoin
@@ -55,9 +57,22 @@ RO_MONTHS = {
 }
 
 
+def _build_ssl_context() -> ssl.SSLContext:
+    """Build a strictly verified TLS context using certifi or macOS/system CA bundle."""
+    try:
+        import certifi  # type: ignore
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        pass
+    if os.path.exists("/etc/ssl/cert.pem"):
+        return ssl.create_default_context(cafile="/etc/ssl/cert.pem")
+    return ssl.create_default_context()
+
+
 def _http_get(url: str, timeout: int = TIMEOUT_SEC) -> bytes:
     req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
-    with urlopen(req, timeout=timeout) as resp:
+    with urlopen(req, timeout=timeout, context=_build_ssl_context()) as resp:
         return resp.read()
 
 

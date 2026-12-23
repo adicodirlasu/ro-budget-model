@@ -10,6 +10,8 @@ from pathlib import Path
 import shutil
 from typing import Any
 
+from urllib.parse import urlparse
+
 import numpy as np
 import pandas as pd
 
@@ -174,6 +176,108 @@ def _build_regime_cards_html(regimes_data: dict[str, Any]) -> str:
     return "\n        ".join(cards)
 
 
+def _safe_https_href(url: str) -> str:
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    try:
+        parsed = urlparse(raw)
+        if parsed.scheme == "https" and parsed.netloc and "." in parsed.netloc:
+            return raw
+    except Exception:
+        return ""
+    return ""
+
+
+def _build_news_radar_html(project_dir: Path) -> str:
+    news_path = project_dir / "outputs" / "monthly_updates" / "fiscal_news_latest.json"
+    if not news_path.exists():
+        return ""
+    try:
+        news = json.loads(news_path.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+
+    since_d = html.escape(str(news.get("since_date", "")), quote=True)
+    until_d = html.escape(str(news.get("until_date", "")), quote=True)
+    counts = news.get("signal_counts") or {}
+    c_cons = int(counts.get("consolidare", 0))
+    c_ease = int(counts.get("relaxare_presiune", 0))
+    c_watch = int(counts.get("neutru_monitorizare", 0))
+    total = int(news.get("total_items_after_filter", 0))
+
+    synth = news.get("agent_synthesis") or {}
+    ov_ro = html.escape(str(synth.get("overall_signal_ro") or news.get("net_stance_ro") or ""), quote=True)
+    ov_en = html.escape(str(synth.get("overall_signal_en") or news.get("net_stance_en") or ""), quote=True)
+    tk_ro = "".join(f"<li>{html.escape(str(t), quote=True)}</li>" for t in (synth.get("executive_takeaways_ro") or []))
+    tk_en = "".join(f"<li>{html.escape(str(t), quote=True)}</li>" for t in (synth.get("executive_takeaways_en") or []))
+
+    takeaways_html = ""
+    if tk_ro or tk_en:
+        takeaways_html = (
+            '<div class="news-takeaways">'
+            f'<div><b><span class="ro">Sinteză direcție fiscală:</span><span class="en">Fiscal direction summary:</span></b> '
+            f'<span class="ro">{ov_ro}</span><span class="en">{ov_en}</span></div>'
+            f'<ul class="ro">{tk_ro}</ul><ul class="en">{tk_en}</ul>'
+            "</div>"
+        )
+
+    rows_html: list[str] = []
+    for it in (news.get("items") or [])[:10]:
+        dt = html.escape(str(it.get("published_date", "")), quote=True)
+        src = html.escape(str(it.get("source", "")), quote=True)
+        title_esc = html.escape(str(it.get("title", "")), quote=True)
+        href = _safe_https_href(str(it.get("link", "")))
+        if href:
+            title_cell = f'<a href="{html.escape(href, quote=True)}" target="_blank" rel="noopener noreferrer">{title_esc}</a>'
+        else:
+            title_cell = title_esc
+        sig_code = str(it.get("signal", "neutru_monitorizare"))
+        if sig_code not in ("consolidare", "relaxare_presiune", "neutru_monitorizare"):
+            sig_code = "neutru_monitorizare"
+        ch_ro = html.escape(str(it.get("channel_ro", "")), quote=True)
+        ch_en = html.escape(str(it.get("channel_en", "")), quote=True)
+        sg_ro = html.escape(str(it.get("signal_ro", "")), quote=True)
+        sg_en = html.escape(str(it.get("signal_en", "")), quote=True)
+        lv_ro = html.escape(str(it.get("mapped_levers_ro", "")), quote=True)
+        lv_en = html.escape(str(it.get("mapped_levers_en", "")), quote=True)
+        rows_html.append(
+            f"<tr><td>{dt}</td><td>{src}</td><td>{title_cell}</td>"
+            f'<td><span class="ro">{ch_ro}</span><span class="en">{ch_en}</span></td>'
+            f'<td><span class="sig-pill {sig_code}"><span class="ro">{sg_ro}</span><span class="en">{sg_en}</span></span></td>'
+            f'<td><span class="ro">{lv_ro}</span><span class="en">{lv_en}</span></td></tr>'
+        )
+
+    return f"""
+      <div class="news-radar-panel" id="radar-stiri-fiscale">
+        <div class="news-radar-head">
+          <h3><span class="ro">Radar Știri &amp; Indicații Recente de Politică Fiscală ({since_d} &rarr; {until_d})</span><span class="en">Recent Fiscal Policy News &amp; Signals Radar ({since_d} &rarr; {until_d})</span></h3>
+          <div class="news-badges">
+            <span class="nbadge">{total} <span class="ro">știri noi</span><span class="en">new items</span></span>
+            <span class="nbadge cons"><span class="ro">Consolidare</span><span class="en">Consolidation</span>: {c_cons}</span>
+            <span class="nbadge ease"><span class="ro">Presiune</span><span class="en">Pressure</span>: {c_ease}</span>
+            <span class="nbadge watch"><span class="ro">Monitorizare</span><span class="en">Watch</span>: {c_watch}</span>
+          </div>
+        </div>
+        {takeaways_html}
+        <div class="table-wrap">
+          <table class="full-budget-table news-table">
+            <thead>
+              <tr>
+                <th><span class="ro">Data</span><span class="en">Date</span></th>
+                <th><span class="ro">Sursă</span><span class="en">Source</span></th>
+                <th><span class="ro">Știre / Semnal</span><span class="en">Headline / Signal</span></th>
+                <th><span class="ro">Canal</span><span class="en">Channel</span></th>
+                <th><span class="ro">Semnal Fiscal</span><span class="en">Fiscal Signal</span></th>
+                <th><span class="ro">Pârghii Simulator</span><span class="en">Simulator Levers</span></th>
+              </tr>
+            </thead>
+            <tbody>{"".join(rows_html)}</tbody>
+          </table>
+        </div>
+      </div>"""
+
+
 def build_forecast_page(
     docs_dir: Path,
     assets_vendor_dir: Path,
@@ -209,6 +313,7 @@ def build_forecast_page(
     bgc_ym_esc = html.escape(bgc_ym)
     esa_q_esc = html.escape(esa_q)
     regime_cards_html = _build_regime_cards_html(regimes_data)
+    news_radar_html = _build_news_radar_html(PROJECT_DIR)
 
     # TODO(security): style-src keeps 'unsafe-inline' because Plotly injects inline SVG/style attributes at runtime;
     # script-src remains strictly 'self' with zero inline <script> tags. HTTP-only headers (X-Frame-Options,
@@ -347,6 +452,7 @@ def build_forecast_page(
       <p class="sec-sub"><span class="ro">Orice modificare recalculează endogen toate cele 11 linii de venituri, 12 linii de cheltuieli, puntea Cash–ESA 2010, GFN pe 5 canale, spread-ul ASW/CDS, dobânzile și dinamica datoriei publice (cu feedback macroeconomic Keynesian).</span><span class="en">Every adjustment re-solves all 11 revenue lines, 12 expenditure lines, Cash–ESA 2010 bridge, 5-channel GFN, endogenous ASW/CDS spreads, interest bill, and debt dynamics (with Keynesian macro feedback).</span></p>
 
       <div class="solver-status-bar" id="solverStatusBar">Initializare solver...</div>
+      {news_radar_html}
 
       <div class="sim-toolbar">
         <label for="selMacroRegime"><span class="ro">Regim Macro:</span><span class="en">Macro Regime:</span>

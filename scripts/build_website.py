@@ -1180,6 +1180,22 @@ def build_website(
     latest_entry = (hist_data.get("entries") or [{}])[-1]
     status_path = outputs_dir / "monthly_updates" / "last_run_status.json"
     run_status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
+    news_path = outputs_dir / "monthly_updates" / "fiscal_news_latest.json"
+    news_data = json.loads(news_path.read_text(encoding="utf-8")) if news_path.exists() else {}
+    news_strip_html = ""
+    if news_data:
+        ns_since = html.escape(str(news_data.get("since_date", "")), quote=True)
+        ns_until = html.escape(str(news_data.get("until_date", "")), quote=True)
+        ns_cnt = int(news_data.get("total_items_after_filter", 0))
+        ns_ro = html.escape(str(news_data.get("net_stance_ro", "")), quote=True)
+        ns_en = html.escape(str(news_data.get("net_stance_en", "")), quote=True)
+        news_strip_html = (
+            f'<div class="callout-news-strip">'
+            f'<span class="ro"><b>Radar Știri Fiscale ({ns_since} → {ns_until}):</b> {ns_cnt} știri relevante — {ns_ro}. </span>'
+            f'<span class="en"><b>Fiscal News Radar ({ns_since} → {ns_until}):</b> {ns_cnt} relevant items — {ns_en}. </span>'
+            f'<a href="forecast_buget.html#radar-stiri-fiscale"><span class="ro">Vezi analiza știrilor &rarr;</span><span class="en">View news radar &rarr;</span></a>'
+            f'</div>'
+        )
 
     run_date = html.escape(str(latest_entry.get("run_date", "2026-12")))
     bgc_ym = html.escape(str(nc_meta.get("latest_ym", "2026-10")))
@@ -1438,7 +1454,7 @@ def build_website(
       <h2 class="sec-title"><span class="ro">2. Simulator Interactiv de Politică Fiscală &amp; Șocuri Macro</span><span class="en">2. Interactive Fiscal Policy &amp; Macro Shock Simulator</span></h2>
       <p class="sec-sub"><span class="ro">Ajustați pârghiile fiscale și șocurile macro pentru a simula în timp real traiectoria Datoriei EDP (2026–2031) și impactul asupra soldului ESA folosind exact răspunsurile endogene calculate de solverul în punct fix.</span><span class="en">Adjust fiscal levers and macro shocks to simulate EDP Debt paths (2026–2031) and ESA balance impacts in real time using exact endogenous fixed-point solver responses.</span></p>
       <div class="callout-sim">
-        <div><b><span class="ro">Vrei simulare completă linie-cu-linie pe fiecare taxă, salariul minim, pensii și modelele RO-GDP + RO-INFL?</span><span class="en">Need full line-by-line simulation for every tax, minimum wage, pensions, and RO-GDP + RO-INFL models?</span></b><br/><span class="ro">Deschide pagina dedicată cu toate cele 11 venituri, 12 cheltuieli, puntea ESA, GFN și 19 pârghii guvernamentale rezolvate endogen.</span><span class="en">Open the dedicated page with all 11 revenues, 12 expenditures, ESA bridge, GFN, and 19 policy levers solved endogenously.</span></div>
+        <div><b><span class="ro">Vrei simulare completă linie-cu-linie pe fiecare taxă, salariul minim, pensii și modelele RO-GDP + RO-INFL?</span><span class="en">Need full line-by-line simulation for every tax, minimum wage, pensions, and RO-GDP + RO-INFL models?</span></b><br/><span class="ro">Deschide pagina dedicată cu toate cele 11 venituri, 12 cheltuieli, puntea ESA, GFN și 19 pârghii guvernamentale rezolvate endogen.</span><span class="en">Open the dedicated page with all 11 revenues, 12 expenditures, ESA bridge, GFN, and 19 policy levers solved endogenously.</span>{news_strip_html}</div>
         <a href="forecast_buget.html"><span class="ro">Deschide Forecast &amp; Simulator &rarr;</span><span class="en">Open Forecast &amp; Simulator &rarr;</span></a>
       </div>
       <div class="sim-grid">

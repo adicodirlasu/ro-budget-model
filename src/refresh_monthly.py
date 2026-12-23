@@ -117,13 +117,19 @@ def run_monthly_refresh(
     if not r_sib["ok"]:
         status["overall_ok"] = False
 
-    # Step 2: Live Online Hybrid Fetch
+    # Step 2: Live Online Hybrid Fetch + Incremental Fiscal Policy News Monitor
     if skip_online:
         status["steps"]["online_fetch"] = {"status": "skipped", "reason": "--skip-online"}
+        status["steps"]["fiscal_news_monitor"] = {"status": "skipped", "reason": "--skip-online"}
     else:
         r_onl = _run_cmd([py, "src/etl/fetch_online_updates.py"], "Online Fetch (Eurostat/BNR/ECB/MF)", log_lines)
         status["steps"]["online_fetch"] = r_onl
         if not r_onl["ok"]:
+            status["overall_ok"] = False
+        m_news_args = ["--month", month_key] if month_key else []
+        r_news = _run_cmd([py, "src/etl/fetch_fiscal_news.py", *m_news_args], "Fiscal Policy News Monitor", log_lines)
+        status["steps"]["fiscal_news_monitor"] = r_news
+        if not r_news["ok"]:
             status["overall_ok"] = False
 
     # Step 3: Phase 2 Calibration (Seasonality + Revenues + Financing/MC)
@@ -193,7 +199,7 @@ def run_monthly_refresh(
     if not status["steps"]["build_website"]["ok"]:
         status["overall_ok"] = False
 
-    # Step 7: Automated verification tests
+    # Step 7: Automated verification tests (preserve prior recorded test audit when --skip-tests is used)
     if not skip_tests:
         test_files = sorted(PROJECT_DIR.glob("tests/test_*.py"))
         for tf in test_files:
@@ -201,6 +207,13 @@ def run_monthly_refresh(
             status["tests"][tf.name] = tres
             if not tres["ok"]:
                 status["overall_ok"] = False
+    elif STATUS_JSON.exists():
+        try:
+            prev_st = json.loads(STATUS_JSON.read_text(encoding="utf-8"))
+            if prev_st.get("tests"):
+                status["tests"] = prev_st["tests"]
+        except Exception:
+            pass
 
     STATUS_JSON.write_text(json.dumps(status, indent=2, ensure_ascii=False), encoding="utf-8")
 

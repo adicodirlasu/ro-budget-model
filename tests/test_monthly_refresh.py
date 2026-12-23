@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 import pandas as pd
@@ -19,6 +21,12 @@ if str(PROJECT_DIR) not in sys.path:
 from scripts.render_monthly_update_report import (
     build_monthly_markdown,
     compute_history_and_deltas,
+)
+from src.etl.fetch_fiscal_news import (
+    classify_fiscal_news_item,
+    parse_rss_xml,
+    resolve_last_run_cutoff,
+    sanitize_https_url,
 )
 from src.etl.fetch_online_updates import (
     extract_mf_release_links,
@@ -145,6 +153,58 @@ class TestMonthlyRefresh(unittest.TestCase):
         md = build_monthly_markdown(cur_snap, deltas, prev)
         self.assertIn("2026-12", md)
         self.assertIn("-0.50 pp", md)
+
+    def test_fiscal_news_security_and_classification(self) -> None:
+        # 1. XXE / DOCTYPE rejection
+        with self.assertRaises(ValueError):
+            parse_rss_xml(b'<!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><rss></rss>')
+
+        # 2. Safe URL filtering (only https://)
+        self.assertEqual(sanitize_https_url("javascript:alert(1)"), "")
+        self.assertEqual(sanitize_https_url("http://insecure.example.com/a"), "")
+        self.assertEqual(sanitize_https_url("data:text/html,<script>alert(1)</script>"), "")
+        self.assertTrue(sanitize_https_url("https://economedia.ro/buget-2027").startswith("https://"))
+
+        # 3. RSS XML parsing strips tags & blocks unsafe link
+        rss_sample = b"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel><item>
+          <title>Guvernul aproba &lt;b&gt;bugetul pe 2027&lt;/b&gt; - Digi24</title>
+          <link>javascript:alert(1)</link>
+          <pubDate>Mon, 21 Dec 2026 10:00:00 GMT</pubDate>
+        </item></channel></rss>"""
+        parsed = parse_rss_xml(rss_sample)
+        self.assertEqual(len(parsed), 1)
+        self.assertEqual(parsed[0]["link"], "")
+        self.assertNotIn("<b>", parsed[0]["title"])
+        self.assertEqual(parsed[0]["published_date"], "2026-12-21")
+
+        # 4. Cutoff resolution skips intra-day <12h re-runs
+        with tempfile.TemporaryDirectory() as tmp:
+            hp = Path(tmp) / "history.json"
+            hp.write_text(
+                json.dumps(
+                    {
+                        "entries": [
+                            {"month_key": "2026-12", "online_timestamp_utc": "2026-12-13T14:42:17Z"},
+                            {"month_key": "2026-12", "online_timestamp_utc": "2026-12-23T20:00:00Z"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            now_dt = datetime(2026, 12, 23, 22, 0, 0, tzinfo=timezone.utc)
+            cutoff = resolve_last_run_cutoff(history_path=hp, cached_news_path=Path(tmp) / "none.json", now_utc=now_dt)
+            self.assertEqual(cutoff.strftime("%Y-%m-%d"), "2026-12-13")
+
+        # 5. Noise rejected & fiscal policy headlines classified
+        self.assertIsNone(classify_fiscal_news_item("S-a aprins nocturna pe stadionul construit de primarie", "Economedia"))
+        c_pen = classify_fiscal_news_item("Guvernul a adoptat: pensiile cresc cu 7,3% din ianuarie 2027", "Digi24")
+        self.assertIsNotNone(c_pen)
+        self.assertEqual(c_pen["channel"], "pensii_salariu_minim_social")
+        self.assertEqual(c_pen["signal"], "relaxare_presiune")
+        c_cf = classify_fiscal_news_item("Consiliul Fiscal avertizeaza: reducerea deficitului la 5,3% greu de atins", "HotNews")
+        self.assertIsNotNone(c_cf)
+        self.assertIn(c_cf["signal"], ("neutru_monitorizare", "relaxare_presiune"))
 
     def test_orchestrator_offline_smoke(self) -> None:
         if os.environ.get("INSIDE_REFRESH_MONTHLY") == "1":

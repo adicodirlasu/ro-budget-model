@@ -46,6 +46,7 @@ def collect_current_snapshot(month_key: str | None = None) -> dict[str, Any]:
     p2_sum = _load_json(DATA_PROC / "phase2_calibration_summary.json", {})
     p5_sum = _load_json(DATA_PROC / "phase5_summary.json", {})
     run_status = _load_json(MONTHLY_DIR / "last_run_status.json", {})
+    fiscal_news = _load_json(MONTHLY_DIR / "fiscal_news_latest.json", {})
 
     # Latest quarter in processed ESA table
     latest_esa_q = "n/a"
@@ -97,6 +98,13 @@ def collect_current_snapshot(month_key: str | None = None) -> dict[str, Any]:
         "kpis": kpis,
         "online_sources": online_log.get("sources", {}),
         "tests_summary": run_status.get("tests", {}),
+        "fiscal_news_summary": {
+            "since_date": fiscal_news.get("since_date", ""),
+            "until_date": fiscal_news.get("until_date", ""),
+            "total_items": int(fiscal_news.get("total_items_after_filter", 0)),
+            "signal_counts": fiscal_news.get("signal_counts", {}),
+            "net_stance_ro": fiscal_news.get("net_stance_ro", ""),
+        } if fiscal_news else {},
     }
 
 
@@ -189,11 +197,54 @@ def build_monthly_markdown(
         "",
         "---",
         "",
-        f"## 3. Nowcast Dinamic YTD (`{nc_meta.get('latest_ym', 'n/a')}`)",
+        "## 3. Monitorizare Știri & Indicații de Politică Fiscală (apărute față de ultima rulare)",
         "",
-        "| Linie Bugetară | Cumulat YTD (mld. RON) | Dinamică YoY (%) | Nowcast Anual Recent (mld. RON) | Nowcast (% PIB) |",
-        "| :--- | ---: | ---: | ---: | ---: |",
     ]
+    fiscal_news = _load_json(MONTHLY_DIR / "fiscal_news_latest.json", {})
+    if fiscal_news:
+        sc = fiscal_news.get("signal_counts") or {}
+        lines.append(
+            f"**Interval monitorizat:** `{fiscal_news.get('since_date', 'n/a')}` → `{fiscal_news.get('until_date', 'n/a')}` "
+            f"· **Știri fiscale relevante:** `{fiscal_news.get('total_items_after_filter', 0)}` "
+            f"· **Semnale:** Consolidare `{sc.get('consolidare', 0)}` | Presiune/Relaxare `{sc.get('relaxare_presiune', 0)}` | Monitorizare `{sc.get('neutru_monitorizare', 0)}`  "
+        )
+        lines.append(f"**Orientare generală:** {fiscal_news.get('net_stance_ro', 'n/a')}")
+        synth = fiscal_news.get("agent_synthesis") or {}
+        takeaways = synth.get("executive_takeaways_ro") or []
+        if takeaways:
+            lines.append("")
+            lines.append("**Sinteză indicații legislative & decizii guvernamentale (mapate în simulator):**")
+            for tk in takeaways:
+                lines.append(f"- {str(tk).replace(chr(10), ' ').strip()}")
+        items = (fiscal_news.get("items") or [])[:12]
+        if items:
+            lines.extend(
+                [
+                    "",
+                    "| Data | Sursă | Titlu Știre | Canal | Semnal Fiscal | Pârghii Model |",
+                    "| :--- | :--- | :--- | :--- | :--- | :--- |",
+                ]
+            )
+            for it in items:
+                safe_title = str(it.get("title", "")).replace("|", "/").replace("\n", " ").strip()
+                safe_src = str(it.get("source", "")).replace("|", "/").replace("\n", " ").strip()
+                lines.append(
+                    f"| `{it.get('published_date', '')}` | {safe_src} | {safe_title} | {it.get('channel_ro', '')} | {it.get('signal_ro', '')} | {it.get('mapped_levers_ro', '')} |"
+                )
+    else:
+        lines.append("*Nu există încă date în `outputs/monthly_updates/fiscal_news_latest.json`. Rulează `python3 -m src.etl.fetch_fiscal_news`.*")
+
+    lines.extend(
+        [
+            "",
+            "---",
+            "",
+            f"## 4. Nowcast Dinamic YTD (`{nc_meta.get('latest_ym', 'n/a')}`)",
+            "",
+            "| Linie Bugetară | Cumulat YTD (mld. RON) | Dinamică YoY (%) | Nowcast Anual Recent (mld. RON) | Nowcast (% PIB) |",
+            "| :--- | ---: | ---: | ---: | ---: |",
+        ]
+    )
     for _, r in nc_df.iterrows():
         yoy_s = f"{r['yoy_pct']:+.2f}%" if pd.notna(r["yoy_pct"]) else "n/a"
         lines.append(
@@ -205,7 +256,7 @@ def build_monthly_markdown(
             "",
             "---",
             "",
-            "## 4. Traiectoria Baseline Cuplată (`2024–2031`) & Scenarii (`S0–S7`)",
+            "## 5. Traiectoria Baseline Cuplată (`2024–2031`) & Scenarii (`S0–S7`)",
             "",
             "| An | Sold Cash (% PIB) | Sold ESA (% PIB) | Dobânzi (mld. RON) | GFN (% PIB) | Datorie EDP (% PIB) | *r - g* (pp) |",
             "| ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -231,7 +282,7 @@ def build_monthly_markdown(
         )
 
     tests_info = snapshot.get("tests_summary") or {}
-    lines.extend(["", "---", "", "## 5. Status Verificare Automată & Suite de Teste", ""])
+    lines.extend(["", "---", "", "## 6. Status Verificare Automată & Suite de Teste", ""])
     if tests_info:
         lines.append("| Suită / Verificare | Status | Detalii |")
         lines.append("| :--- | :---: | :--- |")

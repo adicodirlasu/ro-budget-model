@@ -355,3 +355,96 @@
   font-size: 10px;
   font-weight: 700;
 }
+
+.news-radar-panel {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--gold);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 4px rgba(11, 31, 51, 0.05);
+}
+.news-radar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.news-radar-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--navy);
+}
+.news-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nbadge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #F1F5F9;
+  color: var(--navy);
+  border: 1px solid #CBD5E1;
+}
+.nbadge.cons { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+.nbadge.ease { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+.nbadge.watch { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+.news-takeaways {
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 0 0 12px;
+  font-size: 12.2px;
+  color: #334155;
+}
+.news-takeaways ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.news-takeaways li { margin-bottom: 4px; }
+.news-table a {
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 600;
+}
+.news-table a:hover { text-decoration: underline; }
+.news-table td:nth-child(3) {
+  text-align: left;
+  white-space: normal;
+  min-width: 280px;
+  max-width: 460px;
+}
+.news-table th:nth-child(3) { text-align: left; }
+.sig-pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sig-pill.consolidare { background: #DCFCE7; color: #166534; }
+.sig-pill.relaxare_presiune { background: #FEE2E2; color: #991B1B; }
+.sig-pill.neutru_monitorizare { background: #FEF3C7; color: #92400E; }
+.callout-news-strip {
+  margin-top: 6px;
+  font-size: 11.8px;
+  color: #334155;
+}
+.callout-news-strip a {
+  background: transparent;
+  color: var(--blue);
+  padding: 0;
+  text-decoration: underline;
+  font-weight: 700;
+}
+

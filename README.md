@@ -3,6 +3,7 @@
 Portal operațional și implementare modulară în Python a cadrului structurat de prognoză a **Bugetului General Consolidat (BGC)**, **punții Cash–ESA 2010**, **regulii europene a cheltuielilor primare nete (PBSNTM / EDP)**, **finanțării deficitului (GFN + spread endogen)** și **analizei stochastice a sustenabilității datoriei publice (DSA)** pentru România pe orizontul **2024–2031**.
 
 - **Website Interactiv (GitHub Pages):** [https://adicodirlasu.github.io/ro-budget-model/](https://adicodirlasu.github.io/ro-budget-model/)
+- **Forecast Complet pe Componente & Simulator Guvernamental:** [https://adicodirlasu.github.io/ro-budget-model/forecast_buget.html](https://adicodirlasu.github.io/ro-budget-model/forecast_buget.html)
 - **Research Paper (PDF, 11 pag.):** [`docs/downloads/Research_Paper_Romania_Fiscal_DSA_Model.pdf`](docs/downloads/Research_Paper_Romania_Fiscal_DSA_Model.pdf)
 - **Prezentare Executivă (PPTX, 14 slide-uri):** [`docs/downloads/Prezentare_Model_Buget_Romania_2024_2031.pptx`](docs/downloads/Prezentare_Model_Buget_Romania_2024_2031.pptx)
 - **Raport Final (PDF):** [`docs/downloads/Raport_Final_Model_Buget_Romania_2024_2031.pdf`](docs/downloads/Raport_Final_Model_Buget_Romania_2024_2031.pdf)
@@ -11,7 +12,7 @@ Portal operațional și implementare modulară în Python a cadrului structurat 
 
 ## Arhitectură Cuplată în Punct Fix (8 Module)
 
-1. **M1 — Macroeconomie & Demografie:** Scenariu de bază `CNSP oct. 2026` + dinamică `INS 65+` (PIB, consum, FBCF, salarii, IPC, EUR/RON, *output gap*).
+1. **M1 — Macroeconomie & Demografie:** 4 regimuri macroeconomice cuplate (`CNSP oct. 2026` + modelele surori `RO-GDP` și `RO-INFL` prin `src/etl/sync_sibling_macro_models.py`) + dinamică `INS 65+` (PIB, consum, FBCF, salarii, IPC, EUR/RON, *output gap*).
 2. **M2 — Venituri Cash (11 fluxuri):** Elasticități `HC1` (`2010–2025`), conformare TVA (`VAT Gap`), calendar discreționar (`OUG 156/2024`, `L141/2025`, `L239/2025`).
 3. **M3 — Cheltuieli Cash (12 fluxuri):** Reguli pe personal, bunuri/servicii, pensii (`capped_pbsntm` vs. `L360/2023`), investiții și dobânzi cuplate endogen.
 4. **M4 — Fonduri Europene & SAFE:** Separarea strictă între granturile PNRR/Coeziune (neutre pe deficit) și împrumuturile PNRR/SAFE (impact `1:1`).
@@ -37,7 +38,7 @@ Portal operațional și implementare modulară în Python a cadrului structurat 
 │   ├── etl/                      # Ingestie locală (Google Drive/OneDrive) și fetch online (Eurostat/ECB/BNR/MF)
 │   ├── models/                   # Cele 8 module fiscale, solver punct fix, scenarii și Monte Carlo
 │   └── refresh_monthly.py        # Orchestrator lunar complet
-└── tests/                        # 9 suite automate de verificare și audit securitate web
+└── tests/                        # 10 suite automate de verificare și audit securitate web
 ```
 
 > **Notă privind datele proprietare:** Fișierele brute și proprietare (`LSEG/Refinitiv`, surse locale Google Drive `AI/Data` și OneDrive `Codex/Date macro`), cache-ul brut online (`data/raw_online/`) și tabelele intermediare (`data/processed/`) sunt excluse intenționat prin `.gitignore` și nu sunt publicate în repository.

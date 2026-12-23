@@ -123,6 +123,68 @@ class TestWebsite(unittest.TestCase):
         for metric in ("68.60%", "64.66%", "-2.80%", "0.845"):
             self.assertIn(metric, html_text, f"Missing verified metric {metric} in index.html")
 
+        # Validate dedicated forecast_buget.html page & cross-links
+        self.assertIn('href="forecast_buget.html"', html_text)
+        forecast_path = docs_dir / "forecast_buget.html"
+        self.assertTrue(forecast_path.exists() and forecast_path.stat().st_size > 15_000)
+        for rel in ("assets/budget_sim.css", "assets/budget_sim.js", "assets/budget_sim_data.js"):
+            p = docs_dir / rel
+            self.assertTrue(p.exists() and p.stat().st_size > 0, f"Missing forecast asset: {rel}")
+
+        fc_html = forecast_path.read_text(encoding="utf-8")
+        self.assertIn('href="index.html"', fc_html)
+        self.assertIn("Content-Security-Policy", fc_html)
+        self.assertIn("script-src 'self'", fc_html)
+        self.assertIn("object-src 'none'", fc_html)
+        self.assertIn("base-uri 'self'", fc_html)
+        fc_scripts = re.findall(r"<script\b([^>]*)>(.*?)</script>", fc_html, flags=re.DOTALL | re.IGNORECASE)
+        self.assertEqual(len(fc_scripts), 3)
+        for attrs, body in fc_scripts:
+            self.assertIn("src=", attrs, f"Inline script detected in forecast_buget.html: {attrs}")
+            self.assertEqual(body.strip(), "", f"Unexpected script body in forecast_buget.html: {body[:80]}")
+        self.assertIsNone(re.search(r"\bNaN\b", fc_html))
+        self.assertIsNone(re.search(r"\bundefined\b", fc_html))
+
+        # Static XSS & unsafe JS sink audit on budget_sim.js
+        sim_js = (docs_dir / "assets" / "budget_sim.js").read_text(encoding="utf-8")
+        for forbidden in (
+            "innerHTML",
+            "outerHTML",
+            "document.write",
+            "insertAdjacentHTML",
+            "eval(",
+            "Function(",
+            "alert(",
+            "confirm(",
+            "prompt(",
+            "localStorage",
+            "sessionStorage",
+        ):
+            self.assertNotIn(forbidden, sim_js, f"Forbidden JS construct in budget_sim.js: {forbidden}")
+
+        # Validate budget_sim_data.js JSON payloads
+        sim_raw = (docs_dir / "assets" / "budget_sim_data.js").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"\bNaN\b", sim_raw))
+        mp = re.search(
+            r"const BUDGET_MODEL_PARAMS = (\{.*\});\s*const MACRO_REGIMES_DATA = (\{.*\});\s*const PYTHON_SOLVER_BENCHMARKS = (\{.*\});",
+            sim_raw,
+            flags=re.DOTALL,
+        )
+        self.assertIsNotNone(mp, "Invalid budget_sim_data.js format")
+        b_params = json.loads(mp.group(1))
+        m_regimes = json.loads(mp.group(2))
+        benchmarks = json.loads(mp.group(3))
+        for k in ("TVA", "ACCIZE", "IMPOZIT_PROFIT", "IMPOZIT_VENIT", "PROPRIETATE", "ALTE_FISCALE", "CONTRIBUTII", "VEN_NEFISCALE", "VENITURI", "PERSONAL", "BUNURI_SERVICII", "DOBANZI", "SUBVENTII", "ASISTENTA_SOCIALA", "CAPITAL", "CHELTUIELI"):
+            self.assertIn(k, b_params["base_2025_bgc"])
+        self.assertEqual(
+            set(m_regimes["regimes"].keys()),
+            {"cnsp_baseline", "internal_models_baseline", "internal_models_adverse", "internal_models_favorable"},
+        )
+        self.assertGreaterEqual(len(benchmarks), 6)
+        for bid, bobj in benchmarks.items():
+            self.assertIn("2031", bobj["years"])
+            self.assertTrue(math.isfinite(bobj["years"]["2031"]["EDP_DEBT_MRON"]), f"Non-finite benchmark {bid}")
+
     def test_project_docs_and_fresh_build(self) -> None:
         docs_dir = PROJECT_DIR / "docs"
         if (docs_dir / "index.html").exists():

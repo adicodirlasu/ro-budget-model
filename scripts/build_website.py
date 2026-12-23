@@ -31,6 +31,7 @@ if str(PROJECT_DIR) not in sys.path:
 
 from src.models.integrated_solver import load_phase4_inputs, run_integrated_model
 from src.models.scenarios import _build_macro_shock_override, _macro_cfg_to_df
+from scripts.build_forecast_page import build_forecast_page
 
 DEFAULT_DATA_DIR = PROJECT_DIR / "data" / "processed"
 DEFAULT_OUTPUTS_DIR = PROJECT_DIR / "outputs"
@@ -1224,6 +1225,7 @@ def build_website(
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self';" />
   <title>RO-BGC / DSA — Model Integrat Buget, Finanțare și Datorie Publică România (2024–2031)</title>
   <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="assets/budget_sim.css" />
   <script src="assets/plotly.min.js" defer></script>
   <script src="assets/charts_data.js" defer></script>
   <script src="assets/app.js" defer></script>
@@ -1235,9 +1237,10 @@ def build_website(
       <div class="nav-links">
         <a href="#top"><span class="ro">Sumar</span><span class="en">Summary</span></a>
         <a href="#dashboard"><span class="ro">Dashboard Interactiv</span><span class="en">Interactive Dashboard</span></a>
-        <a href="#simulator"><span class="ro">Simulator Fiscal</span><span class="en">Fiscal Simulator</span></a>
+        <a class="nav-highlight" href="forecast_buget.html"><span class="ro">Forecast Complet &amp; Simulator</span><span class="en">Full Forecast &amp; Simulator</span></a>
+        <a href="#simulator"><span class="ro">Simulator Rapid</span><span class="en">Quick Simulator</span></a>
         <a href="#metodologie"><span class="ro">Metodologie &amp; Ecuații</span><span class="en">Methodology &amp; Equations</span></a>
-        <a href="#descarcari"><span class="ro">Research Paper &amp; Descărcări</span><span class="en">Research Paper &amp; Downloads</span></a>
+        <a href="#descarcari"><span class="ro">Descărcări</span><span class="en">Downloads</span></a>
         <a class="gh-btn" href="https://github.com/adicodirlasu/ro-budget-model" target="_blank" rel="noopener">GitHub Repo</a>
         <div class="lang-switch" role="group" aria-label="Language switch">
           <button type="button" class="lang-btn active" id="btnLangRo">RO</button>
@@ -1261,9 +1264,10 @@ def build_website(
         <span class="en">Monthly refreshed 2024–2031 quantitative platform coupling Consolidated General Budget cash execution, the Cash–ESA 2010 bridge, the EU PBSNTM/EDP net expenditure rule, 5-channel GFN financing with endogenous sovereign spreads, and Cholesky Monte Carlo (5×5) debt sustainability fan charts.</span>
       </p>
       <div class="cta-row">
-        <a class="cta primary" href="#dashboard"><span class="ro">Explorează Dashboard-ul Interactiv</span><span class="en">Explore Interactive Dashboard</span></a>
-        <a class="cta secondary" href="downloads/Research_Paper_Romania_Fiscal_DSA_Model.pdf" target="_blank" rel="noopener"><span class="ro">Descarcă Research Paper (PDF)</span><span class="en">Download Research Paper (PDF)</span></a>
-        <a class="cta outline" href="downloads/Prezentare_Model_Buget_Romania_2024_2031.pptx" download><span class="ro">Descarcă Prezentare (PPTX)</span><span class="en">Download Presentation (PPTX)</span></a>
+        <a class="cta primary" href="forecast_buget.html"><span class="ro">Forecast Complet pe Componente &amp; Simulator Guvern</span><span class="en">Full Component Forecast &amp; Policy Simulator</span></a>
+        <a class="cta secondary" href="#dashboard"><span class="ro">Dashboard Scenarii &amp; Monte Carlo</span><span class="en">Scenarios &amp; Monte Carlo Dashboard</span></a>
+        <a class="cta outline" href="downloads/Research_Paper_Romania_Fiscal_DSA_Model.pdf" target="_blank" rel="noopener"><span class="ro">Research Paper (PDF)</span><span class="en">Research Paper (PDF)</span></a>
+        <a class="cta outline" href="downloads/Prezentare_Model_Buget_Romania_2024_2031.pptx" download><span class="ro">Prezentare (PPTX)</span><span class="en">Presentation (PPTX)</span></a>
         <a class="cta outline" href="downloads/Raport_Actualizare_Lunara_latest.pdf" target="_blank" rel="noopener"><span class="ro">Buletin Lunar (PDF)</span><span class="en">Monthly Bulletin (PDF)</span></a>
       </div>
       <div class="kpi-hero-grid">
@@ -1433,6 +1437,10 @@ def build_website(
     <section class="sec" id="simulator">
       <h2 class="sec-title"><span class="ro">2. Simulator Interactiv de Politică Fiscală &amp; Șocuri Macro</span><span class="en">2. Interactive Fiscal Policy &amp; Macro Shock Simulator</span></h2>
       <p class="sec-sub"><span class="ro">Ajustați pârghiile fiscale și șocurile macro pentru a simula în timp real traiectoria Datoriei EDP (2026–2031) și impactul asupra soldului ESA folosind exact răspunsurile endogene calculate de solverul în punct fix.</span><span class="en">Adjust fiscal levers and macro shocks to simulate EDP Debt paths (2026–2031) and ESA balance impacts in real time using exact endogenous fixed-point solver responses.</span></p>
+      <div class="callout-sim">
+        <div><b><span class="ro">Vrei simulare completă linie-cu-linie pe fiecare taxă, salariul minim, pensii și modelele RO-GDP + RO-INFL?</span><span class="en">Need full line-by-line simulation for every tax, minimum wage, pensions, and RO-GDP + RO-INFL models?</span></b><br/><span class="ro">Deschide pagina dedicată cu toate cele 11 venituri, 12 cheltuieli, puntea ESA, GFN și 19 pârghii guvernamentale rezolvate endogen.</span><span class="en">Open the dedicated page with all 11 revenues, 12 expenditures, ESA bridge, GFN, and 19 policy levers solved endogenously.</span></div>
+        <a href="forecast_buget.html"><span class="ro">Deschide Forecast &amp; Simulator &rarr;</span><span class="en">Open Forecast &amp; Simulator &rarr;</span></a>
+      </div>
       <div class="sim-grid">
         <div class="panel">
           <h3><span class="ro">Pârghii &amp; Șocuri (2027–2031)</span><span class="en">Levers &amp; Shocks (2027–2031)</span></h3>
@@ -1605,6 +1613,13 @@ def build_website(
 """
     index_path = docs_dir / "index.html"
     index_path.write_text(index_html, encoding="utf-8")
+    build_forecast_page(
+        docs_dir=docs_dir,
+        assets_vendor_dir=assets_vendor_dir,
+        run_date=run_date,
+        bgc_ym=bgc_ym,
+        esa_q=esa_q,
+    )
     print(f"Wrote website to {index_path} ({index_path.stat().st_size:,} bytes) + charts_data.js ({(assets_dir / 'charts_data.js').stat().st_size:,} bytes)")
     return index_path
 

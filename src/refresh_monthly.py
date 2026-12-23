@@ -111,6 +111,12 @@ def run_monthly_refresh(
             if not ok:
                 status["overall_ok"] = False
 
+    # Step 1b: Sync Sibling Macro Models (RO-GDP + RO-INFL -> config/sibling_macro_regimes.json)
+    r_sib = _run_cmd([py, "src/etl/sync_sibling_macro_models.py"], "Sync Sibling Macro Models (RO-GDP/RO-INFL)", log_lines)
+    status["steps"]["sibling_macro_sync"] = r_sib
+    if not r_sib["ok"]:
+        status["overall_ok"] = False
+
     # Step 2: Live Online Hybrid Fetch
     if skip_online:
         status["steps"]["online_fetch"] = {"status": "skipped", "reason": "--skip-online"}

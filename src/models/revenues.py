@@ -28,7 +28,12 @@ def _get_year_override(overrides: dict[str, Any], key: str, year: int, default: 
     return float(val)
 
 
-def _effective_vat_rate(year: int, tax_cfg: dict[str, Any], vat_std_delta_pp: float = 0.0) -> float:
+def _effective_vat_rate(
+    year: int,
+    tax_cfg: dict[str, Any],
+    vat_std_delta_pp: float = 0.0,
+    vat_red_delta_pp: float = 0.0,
+) -> float:
     """Compute effective statutory VAT rate accounting for 2025 mid-year hike & reduced-rate consolidation."""
     vat_cfg = tax_cfg.get("vat", {})
     std_2024 = float(vat_cfg.get("standard_rate_2024", 0.19))
@@ -53,7 +58,7 @@ def _effective_vat_rate(year: int, tax_cfg: dict[str, Any], vat_std_delta_pp: fl
     else:
         base_rate = 0.68 * std_2027 + 0.32 * red_post
 
-    return max(0.01, base_rate + 0.68 * (vat_std_delta_pp / 100.0))
+    return max(0.01, base_rate + 0.68 * (vat_std_delta_pp / 100.0) + 0.32 * (vat_red_delta_pp / 100.0))
 
 
 def project_revenues(
@@ -132,8 +137,14 @@ def project_revenues(
 
     rows: list[dict[str, float | int]] = []
     prev: dict[str, float] = {}
-    prev_vat_rate = _effective_vat_rate(base_year, tax_cfg, 0.0)
+    prev_vat_rate = _effective_vat_rate(base_year, tax_cfg, 0.0, 0.0)
     prev_gap = vat_gap_baseline
+    prev_pit_lvl_pp = 0.0
+    prev_cit_lvl_pp = 0.0
+    prev_sc_lvl_pp = 0.0
+    prev_div_lvl_pp = 0.0
+    prev_exc_lvl_pct = 0.0
+    prev_prop_lvl_pct = 0.0
 
     for y in proj_years:
         mrow = m_map[y]
@@ -152,9 +163,10 @@ def project_revenues(
                 "VEN_NEFISCALE": float(base_year_vals["VEN_NEFISCALE"]),
             }
         else:
-            c_real = float(mrow["private_consumption_real_pct"]) / 100.0
+            mw_g = _get_year_override(overrides, "min_wage_hike_pct", y, 0.0) / 100.0
+            c_real = float(mrow["private_consumption_real_pct"]) / 100.0 + 0.06 * mw_g
             gfcf_real = float(mrow.get("gfcf_real_pct", 0.0)) / 100.0
-            cpi = float(mrow["cpi_avg_pct"]) / 100.0
+            cpi = float(mrow["cpi_avg_pct"]) / 100.0 + 0.08 * mw_g
             defl = float(mrow["gdp_deflator_pct"]) / 100.0
             nom_cons_g = (1.0 + c_real) * (1.0 + cpi) - 1.0
             nom_gfcf_g = (1.0 + gfcf_real) * (1.0 + defl) - 1.0
@@ -162,14 +174,15 @@ def project_revenues(
 
             emp_g = float(mrow["employees_growth_pct"]) / 100.0
             wage_g = float(mrow["gross_wage_growth_pct"]) / 100.0
-            wage_bill_g = (1.0 + emp_g) * (1.0 + wage_g) - 1.0
+            wage_bill_g = (1.0 + emp_g) * (1.0 + wage_g) - 1.0 + 0.21 * mw_g
 
             nom_gdp_g = float(mrow["nom_gdp_growth"])
             nom_gdp_g_lag1 = float(mrow["nom_gdp_growth_lag1"])
 
-            # 1. TVA: calibrated domestic absorption base (0.75*HH_CONS + 0.25*GFCF) + VAT rate + gap shift
+            # 1. TVA: calibrated domestic absorption base (0.75*HH_CONS + 0.25*GFCF) + VAT std/reduced rate + gap shift
             vat_pp = _get_year_override(overrides, "vat_standard_pp", y, 0.0)
-            cur_vat_rate = _effective_vat_rate(y, tax_cfg, vat_pp)
+            vat_red_pp = _get_year_override(overrides, "vat_reduced_pp", y, 0.0)
+            cur_vat_rate = _effective_vat_rate(y, tax_cfg, vat_pp, vat_red_pp)
             rate_mult = cur_vat_rate / prev_vat_rate
 
             gap_step = vat_gap_step_pp_default.get(y, 0.0) + _get_year_override(overrides, "vat_gap_reduction_pp", y, 0.0)
@@ -180,42 +193,60 @@ def project_revenues(
             prev_vat_rate = cur_vat_rate
             prev_gap = cur_gap
 
-            # 2. ACCIZE: volume elasticity on real consumption + statutory CPI indexation + policy adj
+            # 2. ACCIZE: volume elasticity on real consumption + statutory CPI indexation + policy adj + one-time level shift
+            cur_exc_lvl_pct = _get_year_override(overrides, "excise_level_shift_pct", y, 0.0)
+            exc_lvl_mult = (1.0 + cur_exc_lvl_pct / 100.0) / (1.0 + prev_exc_lvl_pct / 100.0)
+            prev_exc_lvl_pct = cur_exc_lvl_pct
             acc_pol = (accize_policy_pct_default.get(y, 0.0) + _get_year_override(overrides, "excise_discretionary_pct", y, 0.0)) / 100.0
-            acc_val = prev["ACCIZE"] * (1.0 + eps_acc * c_real) * (1.0 + cpi) * (1.0 + acc_pol)
+            acc_val = prev["ACCIZE"] * (1.0 + eps_acc * c_real) * (1.0 + cpi) * (1.0 + acc_pol) * exc_lvl_mult
 
-            # 3. CONTRIBUTII: aggregate wage bill elasticity + base-broadening / min wage policy
+            # 3. CONTRIBUTII: aggregate wage bill elasticity + base-broadening / CAS-CASS statutory level shift
+            cur_sc_lvl_pp = _get_year_override(overrides, "cas_cass_rate_level_pp", y, 0.0)
+            sc_lvl_mult = max(0.10, (0.35 + cur_sc_lvl_pp / 100.0) / (0.35 + prev_sc_lvl_pp / 100.0))
+            prev_sc_lvl_pp = cur_sc_lvl_pp
             contr_pol = (contr_policy_pct_default.get(y, 0.0) + _get_year_override(overrides, "social_contrib_policy_pct", y, 0.0)) / 100.0
-            contr_val = prev["CONTRIBUTII"] * (1.0 + eps_contr * wage_bill_g) * (1.0 + contr_pol)
+            contr_val = prev["CONTRIBUTII"] * (1.0 + eps_contr * wage_bill_g) * (1.0 + contr_pol) * sc_lvl_mult
 
-            # 4. IMPOZIT_VENIT: wage bill elasticity + dividend/PIT policy multipliers
+            # 4. IMPOZIT_VENIT: wage bill elasticity + dividend/PIT policy multipliers + statutory level shifts
             pit_std = float(tax_cfg.get("income_and_corporate", {}).get("pit_standard_rate", 0.10))
             pit_pp = _get_year_override(overrides, "pit_rate_pp", y, 0.0)
             pit_rate_mult = (pit_std + pit_pp / 100.0) / pit_std if pit_pp != 0.0 else 1.0
+            cur_pit_lvl_pp = _get_year_override(overrides, "pit_statutory_level_pp", y, 0.0)
+            pit_lvl_mult = max(0.10, (0.10 + cur_pit_lvl_pp / 100.0) / (0.10 + prev_pit_lvl_pp / 100.0))
+            prev_pit_lvl_pp = cur_pit_lvl_pp
+            cur_div_lvl_pp = _get_year_override(overrides, "dividend_statutory_level_pp", y, 0.0)
+            div_lvl_mult = 1.0 + 0.09 * ((0.16 + cur_div_lvl_pp / 100.0) / (0.16 + prev_div_lvl_pp / 100.0) - 1.0)
+            prev_div_lvl_pp = cur_div_lvl_pp
             div_pp = _get_year_override(overrides, "dividend_rate_pp", y, 0.0)
             pit_pol = (pit_policy_pct_default.get(y, 0.0) + div_pp * 0.45) / 100.0
-            pit_val = prev["IMPOZIT_VENIT"] * (1.0 + eps_pit * wage_bill_g) * (1.0 + pit_pol) * pit_rate_mult
+            pit_val = prev["IMPOZIT_VENIT"] * (1.0 + eps_pit * wage_bill_g) * (1.0 + pit_pol) * pit_rate_mult * pit_lvl_mult * div_lvl_mult
 
-            # 5. IMPOZIT_PROFIT: distributed-lag GOS/GDP elasticity + IMCA sunset / CIT rate override
+            # 5. IMPOZIT_PROFIT: distributed-lag GOS/GDP elasticity + IMCA sunset / CIT rate override + min wage ULC squeeze
             cit_std = float(tax_cfg.get("income_and_corporate", {}).get("cit_standard_rate", 0.16))
             cit_pp = _get_year_override(overrides, "cit_rate_pp", y, 0.0)
             cit_rate_mult = (cit_std + cit_pp / 100.0) / cit_std if cit_pp != 0.0 else 1.0
+            cur_cit_lvl_pp = _get_year_override(overrides, "cit_statutory_level_pp", y, 0.0)
+            cit_lvl_mult = max(0.10, (0.16 + cur_cit_lvl_pp / 100.0) / (0.16 + prev_cit_lvl_pp / 100.0))
+            prev_cit_lvl_pp = cur_cit_lvl_pp
             cit_pol_pct = cit_policy_pct_default.get(y, 0.0)
             if y == 2027 and bool(overrides.get("keep_imca_2027", False)):
                 cit_pol_pct = 0.0
             cit_base_g = w_cit_t * nom_gdp_g + w_cit_tm1 * nom_gdp_g_lag1
-            cit_val = prev["IMPOZIT_PROFIT"] * (1.0 + eps_cit * cit_base_g) * (1.0 + cit_pol_pct / 100.0) * cit_rate_mult
+            cit_val = prev["IMPOZIT_PROFIT"] * (1.0 + eps_cit * cit_base_g) * (1.0 + cit_pol_pct / 100.0) * cit_rate_mult * cit_lvl_mult * (1.0 - 0.06 * mw_g)
 
-            # 6. PROPRIETATE: CPI + 2026 local property tax revaluation jump
+            # 6. PROPRIETATE: CPI + 2026 local property tax revaluation jump + optional level shift
+            cur_prop_lvl_pct = _get_year_override(overrides, "property_nontax_level_pct", y, 0.0)
+            prop_lvl_mult = (1.0 + cur_prop_lvl_pct / 100.0) / (1.0 + prev_prop_lvl_pct / 100.0)
+            prev_prop_lvl_pct = cur_prop_lvl_pct
             prop_pol = prop_policy_pct_default.get(y, 0.0) / 100.0
-            prop_val = prev["PROPRIETATE"] * (1.0 + cpi) * (1.0 + prop_pol)
+            prop_val = prev["PROPRIETATE"] * (1.0 + cpi) * (1.0 + prop_pol) * prop_lvl_mult
 
             # 7. ALTE_FISCALE: customs/gambling/resource taxes tracking nominal GDP * 0.85
             alte_fisc_val = prev["ALTE_FISCALE"] * (1.0 + 0.85 * nom_gdp_g)
 
-            # 8. VEN_NEFISCALE: structural royalties/fees elasticity + SOE dividend normalization
+            # 8. VEN_NEFISCALE: structural royalties/fees elasticity + SOE dividend normalization + optional level shift
             nef_pol = (nef_policy_pct_default.get(y, 0.0) + _get_year_override(overrides, "nontax_policy_pct", y, 0.0)) / 100.0
-            nef_val = prev["VEN_NEFISCALE"] * (1.0 + eps_nef * nom_gdp_g) * (1.0 + nef_pol)
+            nef_val = prev["VEN_NEFISCALE"] * (1.0 + eps_nef * nom_gdp_g) * (1.0 + nef_pol) * prop_lvl_mult
 
             cur = {
                 "TVA": tva_val,

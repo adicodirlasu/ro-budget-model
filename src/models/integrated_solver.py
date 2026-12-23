@@ -24,6 +24,14 @@ CONFIG_DIR = ROOT / "config"
 DATA_PROC = ROOT / "data" / "processed"
 
 
+def load_sibling_macro_regimes() -> dict[str, Any]:
+    """Load sibling macro regimes JSON (RO-GDP + RO-INFL) from config/."""
+    p = CONFIG_DIR / "sibling_macro_regimes.json"
+    if not p.exists():
+        return {"regimes": {}}
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
 def load_phase4_inputs() -> dict[str, Any]:
     """Load Phase 3 + Phase 4 configurations and processed reference datasets."""
     inp = load_phase3_inputs()
@@ -62,9 +70,28 @@ def _compute_static_drm_delta(
     inp: dict[str, Any],
 ) -> dict[int, float]:
     """Estimate first-round incremental discretionary tax delta vs baseline for PBSNTM net expenditure."""
-    tax_keys = {"vat_standard_pp", "vat_gap_reduction_pp", "cit_rate_pp", "pit_rate_pp", "dividend_rate_pp", "keep_imca_2027", "excise_discretionary_pct", "social_contrib_policy_pct"}
+    tax_keys = {
+        "vat_standard_pp",
+        "vat_reduced_pp",
+        "vat_gap_reduction_pp",
+        "cit_rate_pp",
+        "cit_statutory_level_pp",
+        "pit_rate_pp",
+        "pit_statutory_level_pp",
+        "dividend_rate_pp",
+        "dividend_statutory_level_pp",
+        "cas_cass_rate_level_pp",
+        "keep_imca_2027",
+        "excise_discretionary_pct",
+        "excise_level_shift_pct",
+        "property_nontax_level_pct",
+        "social_contrib_policy_pct",
+        "min_wage_hike_pct",
+    }
     tax_ov = {k: v for k, v in scenario_overrides.items() if k in tax_keys}
-    if not tax_ov:
+    if "macro_override" in scenario_overrides:
+        tax_ov["macro_override"] = scenario_overrides["macro_override"]
+    if not any(k in tax_keys for k in tax_ov):
         return {}
     static_bgc = run_bgc_projection(start_year=2025, end_year=2031, scenario_overrides=tax_ov, base_year=2025, inputs=inp)
     b_map = base_panel.set_index("year")
@@ -211,14 +238,33 @@ def run_integrated_model(
     cal_cfg = inp["cal_cfg"]
     ov = copy.deepcopy(scenario_overrides or {})
 
+    # Optional coupled sibling macro regime (cnsp_baseline | internal_models_baseline | internal_models_adverse | internal_models_favorable)
+    macro_regime = str(ov.pop("macro_regime", "cnsp_baseline") or "cnsp_baseline")
+    if macro_regime != "cnsp_baseline":
+        regimes = load_sibling_macro_regimes().get("regimes") or {}
+        if macro_regime not in regimes:
+            raise KeyError(f"Unknown macro_regime: {macro_regime}")
+        reg_macro_ov = copy.deepcopy(regimes[macro_regime].get("macro_override") or {})
+        user_macro_ov = ov.get("macro_override") or {}
+        merged_macro_ov: dict[int, dict[str, float]] = {}
+        for y_k, vals in reg_macro_ov.items():
+            merged_macro_ov[int(y_k)] = {mk: float(mv) for mk, mv in vals.items()}
+        for y_k, vals in user_macro_ov.items():
+            yi = int(y_k)
+            merged_macro_ov.setdefault(yi, {})
+            for mk, mv in vals.items():
+                merged_macro_ov[yi][mk] = float(mv)
+        ov["macro_override"] = merged_macro_ov
+
     # Determine whether this is a scenario with policy/shock changes needing baseline reference for macro feedback
     non_trivial_ov = any(k != "interest_override" for k in ov.keys())
     base_ref = _baseline_ref
     if enable_macro_feedback and non_trivial_ov and base_ref is None:
+        ref_ov = {"macro_regime": macro_regime} if macro_regime != "cnsp_baseline" else None
         base_res = run_integrated_model(
             start_year=2024,
             end_year=end_year,
-            scenario_overrides=None,
+            scenario_overrides=ref_ov,
             enable_macro_feedback=False,
             max_iter=max_iter,
             tol=tol,

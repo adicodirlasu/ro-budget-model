@@ -86,6 +86,9 @@ def project_expenditures(
 
     rows: list[dict[str, float | int | str]] = []
     prev: dict[str, float] = {}
+    prev_other_soc_lvl = 0.0
+    prev_bs_sub_lvl = 0.0
+    prev_cap_lvl = 0.0
 
     for y in proj_years:
         mrow = m_map[y]
@@ -118,39 +121,55 @@ def project_expenditures(
                 "ALTE_CHELTUIELI_NET": float(base_year_vals["ALTE_CHELTUIELI_NET"]),
             }
         else:
-            # 1. PERSONAL = headcount growth * public wage growth
-            emp_g_ov = _override_year_val(overrides, "public_employment_growth_override_pct", y)
-            emp_g = (emp_g_ov if emp_g_ov is not None else _cfg_year_val(exp_cfg["personal"]["public_employment_growth_pct"], y)) / 100.0
-            wage_g_ov = _override_year_val(overrides, "public_wage_growth_override_pct", y)
-            wage_g = (wage_g_ov if wage_g_ov is not None else _cfg_year_val(exp_cfg["personal"]["public_wage_growth_pct"], y)) / 100.0
-            personal_val = prev["PERSONAL"] * (1.0 + emp_g) * (1.0 + wage_g)
+            mw_g = (_override_year_val(overrides, "min_wage_hike_pct", y) or 0.0) / 100.0
+            cpi_eff = cpi + 0.08 * mw_g
 
-            # 2. BUNURI_SERVICII = CPI * real volume/efficiency factor
+            # 1. PERSONAL = headcount growth * public wage growth * min-wage lower-grid compression (L153/2017)
+            emp_g_ov = _override_year_val(overrides, "public_employment_growth_override_pct", y)
+            emp_d = _override_year_val(overrides, "public_emp_delta_pp", y) or 0.0
+            emp_g = ((emp_g_ov if emp_g_ov is not None else _cfg_year_val(exp_cfg["personal"]["public_employment_growth_pct"], y)) + emp_d) / 100.0
+            wage_g_ov = _override_year_val(overrides, "public_wage_growth_override_pct", y)
+            wage_d = _override_year_val(overrides, "public_wage_delta_pp", y) or 0.0
+            wage_g = ((wage_g_ov if wage_g_ov is not None else _cfg_year_val(exp_cfg["personal"]["public_wage_growth_pct"], y)) + wage_d) / 100.0
+            personal_val = prev["PERSONAL"] * (1.0 + emp_g) * (1.0 + wage_g) * (1.0 + 0.14 * mw_g)
+
+            # 2. BUNURI_SERVICII = CPI * real volume/efficiency factor * optional one-time level shift
+            cur_bs_sub_lvl = _override_year_val(overrides, "bunuri_subventii_level_pct", y) or 0.0
+            bs_sub_mult = (1.0 + cur_bs_sub_lvl / 100.0) / (1.0 + prev_bs_sub_lvl / 100.0)
+            prev_bs_sub_lvl = cur_bs_sub_lvl
+
             bs_real_ov = _override_year_val(overrides, "bunuri_real_growth_override_pct", y)
             bs_real = (bs_real_ov if bs_real_ov is not None else _cfg_year_val(exp_cfg["bunuri_servicii"]["real_volume_growth_pct"], y)) / 100.0
-            bs_val = prev["BUNURI_SERVICII"] * (1.0 + cpi) * (1.0 + bs_real)
+            bs_val = prev["BUNURI_SERVICII"] * (1.0 + cpi_eff) * (1.0 + bs_real) * bs_sub_mult
 
             # 3. SUBVENTII
             sub_g = _cfg_year_val(exp_cfg["subventii"]["annual_growth_pct"], y) / 100.0
-            sub_val = prev["SUBVENTII"] * (1.0 + sub_g)
+            sub_val = prev["SUBVENTII"] * (1.0 + sub_g) * bs_sub_mult
 
             # 4. ASISTENTA_SOCIALA = PENSII_TOTAL + ALTE_PRESTATII_SOCIALE
             vpr_ov = _override_year_val(overrides, "vpr_growth_override_pct", y)
-            vpr_g = (vpr_ov if vpr_ov is not None else _cfg_year_val(vpr_table, y)) / 100.0
+            vpr_d = _override_year_val(overrides, "vpr_delta_pp", y) or 0.0
+            vpr_g = ((vpr_ov if vpr_ov is not None else _cfg_year_val(vpr_table, y)) + vpr_d) / 100.0
             carry_g = _cfg_year_val(exp_cfg["asistenta_sociala"]["pension_base_carryover_or_drift_pct"], y) / 100.0
             pop65_g = float(pop65_g_map.get(y, 0.0))
             # Dampen negative demographic fluctuation to net pensioner cohort stickiness (+0.3x positive / 0.5x dip)
             demo_factor = 1.0 + pop65_g * 0.5
             pensii_val = prev["PENSII_TOTAL"] * (1.0 + vpr_g) * demo_factor * (1.0 + carry_g)
 
+            cur_other_soc_lvl = _override_year_val(overrides, "other_social_level_pct", y) or 0.0
+            other_soc_mult = (1.0 + cur_other_soc_lvl / 100.0) / (1.0 + prev_other_soc_lvl / 100.0)
+            prev_other_soc_lvl = cur_other_soc_lvl
             other_soc_real = _cfg_year_val(exp_cfg["asistenta_sociala"]["other_social_real_growth_pct"], y) / 100.0
-            alte_soc_val = prev["ALTE_PRESTATII_SOCIALE"] * (1.0 + cpi) * (1.0 + other_soc_real)
+            alte_soc_val = prev["ALTE_PRESTATII_SOCIALE"] * (1.0 + cpi_eff) * (1.0 + other_soc_real) * other_soc_mult
             asist_val = pensii_val + alte_soc_val
 
             # 5. CAPITAL (national budget capex)
+            cur_cap_lvl = _override_year_val(overrides, "capital_level_pct", y) or 0.0
+            cap_lvl_mult = (1.0 + cur_cap_lvl / 100.0) / (1.0 + prev_cap_lvl / 100.0)
+            prev_cap_lvl = cur_cap_lvl
             cap_ov = _override_year_val(overrides, "capital_growth_override_pct", y)
             cap_g = (cap_ov if cap_ov is not None else _cfg_year_val(exp_cfg["capital"]["nominal_growth_pct"], y)) / 100.0
-            cap_val = prev["CAPITAL"] * (1.0 + cap_g)
+            cap_val = prev["CAPITAL"] * (1.0 + cap_g) * cap_lvl_mult
 
             # 6. ALTE_TRANSFERURI & ALTE_CHELTUIELI_NET
             tr_g = _cfg_year_val(exp_cfg["other_expenditures"]["alte_transferuri_growth_pct"], y) / 100.0
